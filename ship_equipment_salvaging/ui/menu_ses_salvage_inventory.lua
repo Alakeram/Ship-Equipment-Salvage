@@ -11,7 +11,7 @@ pcall(ffi.cdef, [[
 ]])
 
 local ses = {
-	version = "v411",
+	version = "v510",
 	screen = "SES_Salvage_Inventory_UI",
 	category = "ses_salvage",
 	patchid = "ship_equipment_salvaging",
@@ -464,6 +464,7 @@ local function loadFabricationState()
 		entry.compiled = fabricationBool(fabricationField(item, "compiled"))
 		entry.delivering = fabricationBool(fabricationField(item, "delivering"))
 		entry.researching = fabricationBool(fabricationField(item, "researching"))
+		entry.lxl = fabricationBool(fabricationField(item, "lxl"))
 		entry.eligible = {}
 		for _, eligible in ipairs(fabricationField(item, "eligible") or {}) do
 			local eligibleid = tostring(fabricationField(eligible, "wareid") or "")
@@ -656,6 +657,12 @@ local function renderResearch(infotable)
 		elseif entry.compiled then
 			row = infotable:addRow(false, {})
 			row[1]:setColSpan(4):createText(sesFormat(1183, "Schematics ready. Start %s at your HQ and deliver the schematics and components to Boso Ta.", entry.name), { wordwrap = true })
+		elseif entry.lxl then
+			-- L/XL rows count L/XL wreck deconstructions of the maker (MD credits them).
+			row = infotable:addRow(false, {})
+			row[1]:setColSpan(4):createText(sesFormat(1188, "L/XL wrecks deconstructed: %d / %d", entry.haveteardowns, entry.needteardowns))
+			row = infotable:addRow(false, {})
+			row[1]:setColSpan(4):createText(sesText(1189, "Deconstruct L/XL wrecks built by this maker with a ship carrying building drones. An XL wreck counts twice."), { wordwrap = true })
 		else
 			row = infotable:addRow(false, {})
 			row[1]:setColSpan(4):createText(sesFormat(1186, "Different Mk%d teardowns: %d / %d", entry.tier, entry.haveteardowns, entry.needteardowns))

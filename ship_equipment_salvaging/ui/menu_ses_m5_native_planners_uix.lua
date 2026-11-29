@@ -45,7 +45,7 @@ pcall(ffi.cdef, [[
 ]])
 
 local ses = {
-	version = "v411",
+	version = "v510",
 	salvageMode = "custom_ses_m5_salvage",
 	salvageResultMode = "custom_ses_m5_salvage_result",
 	weldMode = "custom_ses_m5_weld",
@@ -93,6 +93,23 @@ local function sesFormat(id, fallback, ...)
 	end
 	local fallbackOK, fallbackValue = pcall(string.format, fallback or "", ...)
 	return fallbackOK and fallbackValue or (fallback or "")
+end
+
+-- Ship Configuration shows a weapon's Mk on the tile's second line, which the
+-- SES "Saved" receipt replaces; put the Mk in front of the receipt instead.
+local function savedTileText(name, macro, count)
+	local text = sesFormat(472, "%s\nSaved: %d", name, count)
+	local mk = 0
+	if macro and macro ~= "" and GetMacroData then
+		local ok, value = pcall(GetMacroData, macro, "mk")
+		if ok then mk = tonumber(value) or 0 end
+	end
+	if mk <= 0 or not ReadText then return text end
+	local ok, mkText = pcall(ReadText, 20111, 100 * mk + 1)
+	if not ok or not mkText or mkText == "" or string.find(tostring(name), mkText, 1, true) then return text end
+	local first, rest = string.match(text, "^([^\n]*)\n(.*)$")
+	if not first then return text end
+	return first .. "\n" .. mkText .. "  |  " .. rest
 end
 
 local function emit(control, param)
@@ -1948,7 +1965,7 @@ function ModLua.displaySlots_on_create_upgrade_button(button)
 			active = isInstalledInSelectedSlot or isPlanned,
 			useable = false,
 			mouseovertext = authoritativePlannedQuantity > 0 and sesText(457, "All saved copies are already assigned to the pending installation plan.") or sesText(458, "No saved copy is available in the SES salvage inventory."),
-			extratext = sesFormat(472, "%s\nSaved: %d", nativeTileName(button, nil, macro), 0),
+			extratext = savedTileText(nativeTileName(button, nil, macro), macro, 0),
 		}
 	end
 	if isMergedMissileBank then
@@ -1976,7 +1993,7 @@ function ModLua.displaySlots_on_create_upgrade_button(button)
 	local canAdd = slotCompatible and (not selectedSlotOccupied) and (not isInstalledInSelectedSlot) and (not isPlanned)
 		and (not slotReservedForPreview)
 		and (not requestPending) and mdOrNativeEligible and catalystsAvailable and remaining >= item.quantity
-	local receipt = sesFormat(472, "%s\nSaved: %d", nativeTileName(button, item, macro), remaining)
+	local receipt = savedTileText(nativeTileName(button, item, macro), macro, remaining)
 	local status = sesFormat(460, "Saved: %d  |  Cost: %d", remaining, item.cost)
 	if isInstalledInSelectedSlot then
 		status = sesFormat(461, "This component is already installed in the selected slot  |  %s", status)

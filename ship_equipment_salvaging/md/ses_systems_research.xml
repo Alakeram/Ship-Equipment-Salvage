@@ -30,13 +30,35 @@
         </do_for_each>
         <run_actions ref="md.SES_Systems_Data.SES_Systems_Rows_V1" result="$InitRawRows" />
         <set_value name="global.$SES_Systems_Rows" exact="[]" />
+        <!-- L/XL rows (one per faction, unlocked by S/M II) load only with the
+             L/XL BETA on. Their wares get size and Mk for the L/XL recipe
+             (md/ses_wreck_fabrication.xml). -->
+        <set_value name="global.$SES_LXL_Craft_Info" exact="table[]" />
+        <!-- Every L/XL-craft ware id, BETA on or off: the Black Market never buys
+             them (crafted L/XL parts would sell above their capped recipe cost). -->
+        <set_value name="global.$SES_LXL_All_WareIds" exact="[]" />
+        <do_for_each name="$InitRow" in="$InitRawRows">
+          <do_if value="@$InitRow.$lxl">
+            <do_for_each name="$InitWareId" in="$InitRow.$wareids">
+              <do_if value="not global.$SES_LXL_All_WareIds.indexof.{$InitWareId}">
+                <append_to_list name="global.$SES_LXL_All_WareIds" exact="$InitWareId" />
+              </do_if>
+            </do_for_each>
+          </do_if>
+        </do_for_each>
         <do_for_each name="$InitRow" in="$InitRawRows">
           <set_value name="$InitWares" exact="[]" />
-          <do_for_each name="$InitWareId" in="$InitRow.$wareids">
-            <do_if value="$InitWareById.{'$' + $InitWareId}?">
-              <append_to_list name="$InitWares" exact="$InitWareById.{'$' + $InitWareId}" />
-            </do_if>
-          </do_for_each>
+          <do_if value="not @$InitRow.$lxl or @global.$SES_LXL_Salvage_Beta_Enabled">
+            <do_for_each name="$InitWareId" in="$InitRow.$wareids" counter="$InitWareIndex">
+              <do_if value="$InitWareById.{'$' + $InitWareId}?">
+                <append_to_list name="$InitWares" exact="$InitWareById.{'$' + $InitWareId}" />
+                <do_if value="@$InitRow.$lxl">
+                  <set_value name="$InitInfo" exact="$InitRow.$wareinfo.{$InitWareIndex}" />
+                  <set_value name="global.$SES_LXL_Craft_Info.{$InitWareById.{'$' + $InitWareId}}" exact="table[$size = $InitInfo.$size, $grade = $InitInfo.$grade, $group = $InitRow.$group]" />
+                </do_if>
+              </do_if>
+            </do_for_each>
+          </do_if>
           <do_if value="$InitWares.count gt 0">
             <set_value name="$InitRow.$wares" exact="$InitWares" />
             <append_to_list name="global.$SES_Systems_Rows" exact="$InitRow" />
@@ -57,7 +79,14 @@
             </do_if>
           </do_for_each>
         </do_if>
-        <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][SYSTEMS] Initialized rows=%s beta=%s'.[global.$SES_Systems_Rows.count, @global.$SES_Wreck_Mining_Beta_Enabled]" />
+        <!-- Republish fabrication once when the L/XL BETA changed, so L/XL
+             recipes appear or vanish (the publish only re-inits without rows). -->
+        <set_value name="$InitLxl" exact="if @global.$SES_LXL_Salvage_Beta_Enabled then 1 else 0" />
+        <do_if value="@global.$SES_Systems_Init_LXL != $InitLxl">
+          <set_value name="global.$SES_Systems_Init_LXL" exact="$InitLxl" />
+          <signal_cue_instantly cue="md.SES_Wreck_Fabrication.SES_Fabrication_Publish_V1" param="''" />
+        </do_if>
+        <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][SYSTEMS] Initialized rows=%s beta=%s lxl=%s lxlwares=%s'.[global.$SES_Systems_Rows.count, @global.$SES_Wreck_Mining_Beta_Enabled, $InitLxl, global.$SES_LXL_Craft_Info.keys.count]" />
       </actions>
     </cue>
 
@@ -225,7 +254,8 @@
         <do_for_each name="$Row" in="if @global.$SES_Systems_Rows then global.$SES_Systems_Rows else []">
           <run_actions ref="SES_Systems_State_V1" result="$UiState"><param name="Row" value="$Row" /></run_actions>
           <set_value name="$UiEligible" exact="[]" />
-          <do_for_each name="$UiWare" in="$Row.$wares">
+          <!-- L/XL rows count wreck deconstructions, not saved items. -->
+          <do_for_each name="$UiWare" in="if @$Row.$lxl then [] else $Row.$wares">
             <do_if value="not $UiState.$torn.indexof.{$UiWare}">
               <run_actions ref="md.SES_Blueprint_Research.SES_Research_Ledger_V1" result="$UiLedger"><param name="Ware" value="$UiWare" /></run_actions>
               <do_if value="$UiLedger.$count gt 0">
@@ -237,6 +267,7 @@
           <append_to_list name="$UiRows" exact="table[
             $schematicid = $Row.$schematic.id, $name = readtext.{1171361}.{$Row.$nametext},
             $schematicname = $Row.$schematic.name, $group = $Row.$group, $tier = $Row.$tier,
+            $lxl = if @$Row.$lxl then true else false,
             $researched = if $Row.$research.research.unlocked then true else false,
             $compiled = if $UiState.$compiled then true else false,
             $delivering = if @global.$SES_Systems_Missions.{$Row.$research}.hasmission then true else false,
@@ -269,6 +300,44 @@
       </actions>
     </library>
 
+    <!-- A finished L/XL wreck deconstruction counts as a teardown for the hull
+         maker's L/XL row (XL counts twice; Marek, 2026-10-24). Called by
+         md/ses_drone_salvage.xml while the wreck still exists. -->
+    <library name="SES_Systems_LXL_Wreck_Credit_V1" purpose="run_actions">
+      <params>
+        <param name="Wreck" />
+        <param name="Size" />
+      </params>
+      <actions>
+        <set_value name="$CreditRow" exact="null" />
+        <set_value name="$CreditAdded" exact="0" />
+        <run_actions ref="md.SES_Blueprint_Research.SES_Component_Hull_Race_V1" result="$CreditTag"><param name="Object" value="$Wreck" /></run_actions>
+        <do_for_each name="$CreditCandidate" in="if @global.$SES_Systems_Rows then global.$SES_Systems_Rows else []">
+          <do_if value="@$CreditCandidate.$lxl and $CreditCandidate.$group == $CreditTag">
+            <set_value name="$CreditRow" exact="$CreditCandidate" />
+          </do_if>
+        </do_for_each>
+        <do_if value="$CreditRow and not $CreditRow.$research.research.unlocked">
+          <run_actions ref="SES_Systems_State_V1" result="$CreditState"><param name="Row" value="$CreditRow" /></run_actions>
+          <do_if value="not $CreditState.$compiled">
+            <do_for_each name="$CreditStep" in="if $Size == 'xl' then [1, 2] else [1]">
+              <do_if value="global.$SES_Systems_Progress.{$CreditRow.$schematic}.$torn.count lt $CreditRow.$teardowns">
+                <append_to_list name="global.$SES_Systems_Progress.{$CreditRow.$schematic}.$torn" exact="$Wreck.macro" />
+                <set_value name="$CreditAdded" operation="add" />
+              </do_if>
+            </do_for_each>
+            <do_if value="$CreditAdded gt 0">
+              <show_notification text="readtext.{1171361}.{1282}.[readtext.{1171361}.{$CreditRow.$nametext}, global.$SES_Systems_Progress.{$CreditRow.$schematic}.$torn.count, $CreditRow.$teardowns]" />
+              <run_actions ref="SES_Systems_Try_Compile_V1" result="$CreditCompiled"><param name="Row" value="$CreditRow" /></run_actions>
+              <!-- Refresh the Research tab state at once. -->
+              <signal_cue_instantly cue="md.SES_Wreck_Fabrication.SES_Fabrication_Publish_V1" param="''" />
+            </do_if>
+          </do_if>
+        </do_if>
+        <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][SYSTEMS] L/XL wreck credit wreck=%s size=%s maker=%s row=%s added=%s'.[$Wreck, $Size, $CreditTag, @$CreditRow.$researchid, $CreditAdded]" />
+      </actions>
+    </library>
+
     <!-- One Research-tab request. WareId: the saved item to tear down (sys_teardown). -->
     <library name="SES_Systems_Request_V1" purpose="run_actions">
       <params>
@@ -280,7 +349,7 @@
         <set_value name="$SrRow" exact="null" />
         <set_value name="$SrWare" exact="null" />
         <do_for_each name="$SrCandidate" in="if @global.$SES_Systems_Rows then global.$SES_Systems_Rows else []">
-          <do_if value="not $SrRow and $Action == 'sys_teardown'">
+          <do_if value="not $SrRow and $Action == 'sys_teardown' and not @$SrCandidate.$lxl">
             <do_for_each name="$SrItem" in="$SrCandidate.$wares">
               <do_if value="$SrItem.id == $WareId">
                 <set_value name="$SrRow" exact="$SrCandidate" />

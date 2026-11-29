@@ -21,13 +21,11 @@
              features since 2026-10-10 (Marek). The flag name stays for save and
              script compatibility; it is always on and has no toggle. -->
         <set_value name="global.$SES_Wreck_Mining_Beta_Enabled" exact="true" />
-        <!-- L/XL update BETA (drone wreck deconstruction, 2026-10-19): a real
-             Extension Options toggle, default off, so a public patch can ship
-             without exposing the unfinished L/XL work (Marek). The toggle is
-             only shown with developer helpers on, and is forced off without them. -->
-        <do_if value="not @global.$SES_LXL_Salvage_Beta_Enabled or not @global.$SES_Debug_Keys_Enabled">
-          <set_value name="global.$SES_LXL_Salvage_Beta_Enabled" exact="false" />
-        </do_if>
+        <!-- Drone wreck deconstruction, drone refits and L/XL crafting are
+             production features since v5.0 (Marek, 2026-11-06). The flag name
+             stays for save and script compatibility; it is always on and has no
+             toggle. -->
+        <set_value name="global.$SES_LXL_Salvage_Beta_Enabled" exact="true" />
         <!-- Legacy compatibility alias. The native salvage/weld planners are
              public and always enabled as of v351. -->
         <set_value name="global.$SES_M5_Native_Planners_Experimental_Enabled" exact="true" />
@@ -469,7 +467,7 @@
             $enabled = @global.$SES_Debug_Keys_Enabled,
             $onOpen = SES_Extension_Options_Build_Helper_Menu_V1
           ]" />
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][OPTIONS] Ship Equipment Salvaging options registered for v411. helpersenabled=%s, wreckminingbeta=%s'.[
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][OPTIONS] Ship Equipment Salvaging options registered for v510. helpersenabled=%s, wreckminingbeta=%s'.[
           @global.$SES_Debug_Keys_Enabled,
           @global.$SES_Wreck_Mining_Beta_Enabled
         ]" />
@@ -542,28 +540,6 @@
             <param name="active" value="false" />
           </run_actions>
         </do_else>
-
-        <!-- L/XL update BETA (global.$SES_LXL_Salvage_Beta_Enabled, default
-             off): drone wreck deconstruction and drone outfitting. Shown only
-             with the developer helpers on, so public players cannot enable the
-             unfinished L/XL work (Marek, 2026-10-23). -->
-        <do_if value="@global.$SES_Debug_Keys_Enabled">
-          <run_actions ref="md.Options_Helper.Add_Title_Row">
-            <param name="title" value="readtext.{1171361}.{800}" />
-            <param name="columns" value="12" />
-          </run_actions>
-          <set_value name="$SESOptionIndex" exact="if @global.$SES_LXL_Salvage_Beta_Enabled then 2 else 1" />
-          <run_actions ref="md.Options_Helper.Add_Dropdown">
-            <param name="id" value="'lxlSalvageBeta'" />
-            <param name="options" value="$SESOffOnOptions" />
-            <param name="currentIndex" value="$SESOptionIndex" />
-            <param name="col" value="1" />
-            <param name="textColSpan" value="7" />
-            <param name="text" value="readtext.{1171361}.{801}" />
-            <param name="dropdownColSpan" value="5" />
-            <param name="handle" value="SES_Extension_Options_Handle_Changed_V1" />
-          </run_actions>
-        </do_if>
 
         <remove_value name="$SESOffOnOptions" />
         <remove_value name="$SESOptionIndex" />
@@ -682,8 +658,7 @@
         <set_value name="$SESOptionState" exact="table[
           $debugLogging = if @global.$SES_Debug_Log_Enabled then 'on' else 'off',
           $developerHelpers = if @global.$SES_Debug_Keys_Enabled then 'on' else 'off',
-          $fastStockRotation = if @global.$SES_Black_Market_Debug_Fast_Rotation_Enabled then 'on' else 'off',
-          $lxlSalvageBeta = if @global.$SES_LXL_Salvage_Beta_Enabled then 'on' else 'off'
+          $fastStockRotation = if @global.$SES_Black_Market_Debug_Fast_Rotation_Enabled then 'on' else 'off'
         ]" />
         <set_value name="$resultTable" exact="$SESOptionState" />
         <include_actions ref="md.Options_Helper.Process_Dropdown_Changed" />
@@ -693,8 +668,6 @@
         <set_value name="global.$SES_Debug_Keys_Enabled" exact="$SESOptionState.$developerHelpers == 'on'" />
         <set_value name="global.$SES_Debug_Abandon_Enabled" exact="@global.$SES_Debug_Keys_Enabled" />
         <set_value name="global.$SES_Black_Market_Debug_Fast_Rotation_Enabled" exact="$SESOptionState.$fastStockRotation == 'on'" />
-        <!-- The L/XL BETA follows the developer helpers: off whenever they are off. -->
-        <set_value name="global.$SES_LXL_Salvage_Beta_Enabled" exact="$SESOptionState.$lxlSalvageBeta == 'on' and @global.$SES_Debug_Keys_Enabled" />
         <signal_cue_instantly cue="md.SES_Drone_Salvage.SES_Drone_Publish_V1" />
         <signal_cue_instantly cue="md.SES_Wreck_Fabrication.SES_Fabrication_Publish_V1" param="''" />
         <signal_cue_instantly cue="md.SES_Turret_Salvage.SES_Turret_Salvage_Publish_V1" />
@@ -773,7 +746,7 @@
       <actions>
         <set_value name="global.$SES_M5_Native_Planners_Experimental_Enabled" exact="true" />
         <raise_lua_event name="'SES.M5.NativePlanner'" param="'gate;on'" />
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][M5 UIX] Public native planner bridge initialized for v411. Native salvage equipment tiles retain the two-line chance display, merged missile banks use exact bank quantities, and the extension no longer creates a hard save dependency.'" />
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][M5 UIX] Public native planner bridge initialized for v510. Native salvage equipment tiles retain the two-line chance display, merged missile banks use exact bank quantities, and the extension no longer creates a hard save dependency.'" />
       </actions>
     </cue>
 
@@ -871,7 +844,7 @@
               </do_for_each>
             </do_if>
             <set_value name="player.entity.$SES_M5_Native_PlannerData" exact="table[
-              $version = 'v411',
+              $version = 'v510',
               $kind = 'salvage',
               $targetid = '%s'.[$M5Target],
               $targetname = $M5Target.knownname,
@@ -885,7 +858,7 @@
           </do_if>
           <do_elseif value="$M5Kind == 'weld'">
             <set_value name="player.entity.$SES_M5_Native_PlannerData" exact="table[
-              $version = 'v411',
+              $version = 'v510',
               $kind = 'weld',
               $targetname = $M5Target.knownname,
               $available = if @global.$SES_Salvage_Inventory then global.$SES_Salvage_Inventory else [],
@@ -1365,10 +1338,6 @@
         <do_elseif value="event.param.$id == 'ses_developer_helpers'">
           <set_value name="global.$SES_Debug_Keys_Enabled" exact="$SESOptionEnabled" />
           <set_value name="global.$SES_Debug_Abandon_Enabled" exact="$SESOptionEnabled" />
-          <do_if value="not $SESOptionEnabled and @global.$SES_LXL_Salvage_Beta_Enabled">
-            <set_value name="global.$SES_LXL_Salvage_Beta_Enabled" exact="false" />
-            <signal_cue_instantly cue="md.SES_Drone_Salvage.SES_Drone_Publish_V1" />
-          </do_if>
         </do_elseif>
       </actions>
     </cue>
@@ -1379,7 +1348,7 @@
         <do_if value="not @global.$SES_Black_Market_Shop_Stock">
           <set_value name="global.$SES_Black_Market_Shop_Stock" exact="[]" />
         </do_if>
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][ECON] Black Market economy v42 initialized for v411 production. First successful salvage schedules the global announcement after a randomized 2-4 minute delay, then unlocks the shady-guy shop option. Player sales pay 60 percent; all dealer stock costs 120 percent. Generated component stock and SES-owned shady-guy item stock both use lazy 1-2 hour production refresh windows; the developer-gated fast component rotation switch selects 1-2 minute refreshes. Production economy remains independent of the Wreck Mining &amp; Fabrication BETA flag. forcegeneration=%s fastrotation=%s'.[
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][ECON] Black Market economy v42 initialized for v510 production. First successful salvage schedules the global announcement after a randomized 2-4 minute delay, then unlocks the shady-guy shop option. Player sales pay 60 percent; all dealer stock costs 120 percent. Generated component stock and SES-owned shady-guy item stock both use lazy 1-2 hour production refresh windows; the developer-gated fast component rotation switch selects 1-2 minute refreshes. Production economy remains independent of the Wreck Mining &amp; Fabrication BETA flag. forcegeneration=%s fastrotation=%s'.[
           @global.$SES_Black_Market_Debug_Force_Rotation_Generation,
           @global.$SES_Black_Market_Debug_Fast_Rotation_Enabled
         ]" />
@@ -1535,7 +1504,8 @@
 
         <do_if value="$ShopActorOK">
           <do_for_each name="$InventoryEntry" in="global.$SES_Salvage_Inventory" counter="$InventoryIndex">
-            <do_if value="@$InventoryEntry.$count and $InventoryEntry.$count gt 0 and @$InventoryEntry.$wareid">
+            <!-- L/XL parts are craft-only and never sold (md/ses_systems_research.xml). -->
+            <do_if value="@$InventoryEntry.$count and $InventoryEntry.$count gt 0 and @$InventoryEntry.$wareid and not @global.$SES_LXL_All_WareIds.indexof.{$InventoryEntry.$wareid}">
               <set_value name="$EntryWare" exact="@$InventoryEntry.$ware" />
               <do_if value="not $EntryWare">
                 <do_for_each name="$KnownWare" in="global.$SES_Ware_Definition_List">
@@ -2281,7 +2251,8 @@
         ]" />
         <do_if value="$ShopActor.exists and @$ShopActor.isshadyguy and $ShopActor.tradesvisible">
           <do_for_each name="$InventoryEntry" in="global.$SES_Salvage_Inventory" counter="$InventoryIndex">
-            <do_if value="@$InventoryEntry.$count and $InventoryEntry.$count gt 0 and @$InventoryEntry.$wareid">
+            <!-- L/XL parts are craft-only and never sold (md/ses_systems_research.xml). -->
+            <do_if value="@$InventoryEntry.$count and $InventoryEntry.$count gt 0 and @$InventoryEntry.$wareid and not @global.$SES_LXL_All_WareIds.indexof.{$InventoryEntry.$wareid}">
               <set_value name="$VisiblePlayerRows" operation="add" />
               <raise_lua_event name="'SES.BlackMarketInventory'" param="'player;%s;%s;%s;%s;%s'.[
                 $InventoryIndex,
@@ -2479,7 +2450,7 @@
                     </do_if>
                   </do_for_each>
                 </do_if>
-                <do_if value="$TradeWare and $TradeQuantity le $TradeCountBefore">
+                <do_if value="$TradeWare and $TradeQuantity le $TradeCountBefore and not @global.$SES_LXL_All_WareIds.indexof.{$TradeWare.id}">
                   <set_value name="$TradeLineValue" exact="$TradeWare.averageprice * 60 / 100 * $TradeQuantity" />
                   <set_value name="$TradeSellTotal" operation="add" exact="$TradeLineValue" />
                   <set_value name="$TradeSellQuantity" operation="add" exact="$TradeQuantity" />
@@ -2766,7 +2737,7 @@
           <set_value name="$SelectedSellIndex" exact="if @global.$SES_Black_Market_Sell_SelectedIndex then global.$SES_Black_Market_Sell_SelectedIndex else 0" />
           <set_value name="$SelectedOptionStillValid" exact="false" />
           <do_for_each name="$SellInventoryEntry" in="global.$SES_Salvage_Inventory" counter="$SellInventoryIndex">
-            <do_if value="@$SellInventoryEntry.$count and $SellInventoryEntry.$count gt 0 and @$SellInventoryEntry.$wareid">
+            <do_if value="@$SellInventoryEntry.$count and $SellInventoryEntry.$count gt 0 and @$SellInventoryEntry.$wareid and not @global.$SES_LXL_All_WareIds.indexof.{$SellInventoryEntry.$wareid}">
               <set_value name="$SellWare" exact="@$SellInventoryEntry.$ware" />
               <do_if value="not $SellWare">
                 <do_if value="not @global.$SES_Ware_Definition_List">
@@ -3030,7 +3001,7 @@
               </do_if>
             </do_for_each>
           </do_if>
-          <do_if value="$SellQuantity gt 0 and $SellWare">
+          <do_if value="$SellQuantity gt 0 and $SellWare and not @global.$SES_LXL_All_WareIds.indexof.{$SellWare.id}">
             <set_value name="$SellDisplayName" exact="if @$SellEntry.$name then $SellEntry.$name else $SellWare.name" />
             <set_value name="$SellUnitValue" exact="$SellWare.averageprice * 60 / 100" />
             <set_value name="$SellTotalValue" exact="$SellUnitValue * $SellQuantity" />
@@ -3286,10 +3257,10 @@
         <set_value name="$DefaultSlotModeHit" exact="@global.$SES_Tool_Mode == 'install' and @event.param3.{2}.macro == macro.spacesuit_gen_laser_01_macro" />
         <set_value name="$ToolWareOK" exact="player.entity.inventory.{ware.ses_equipment_welder}.exists" />
         <set_value name="$ToolWareCount" exact="player.entity.inventory.{ware.ses_equipment_welder}.count" />
+        <!-- Same 50 m reach as the Beam Regulator (v3.45 restored it there; the
+             Hand Laser path had cut it to 25 m, which rejected welds from where a
+             salvage had just worked, Marek 2026-11-21). -->
         <set_value name="$ToolRangeLimit" exact="50m" />
-        <do_if value="$DefaultSlotModeHit">
-          <set_value name="$ToolRangeLimit" exact="25m" />
-        </do_if>
         <set_value name="$RangeToPlayer" exact="null" />
         <set_value name="$RangeOK" exact="false" />
         <do_if value="@player.controlled.isclass.spacesuit and $Target.sector == player.sector">
@@ -3501,7 +3472,7 @@
 
     <cue name="SES_Production_Features_Startup_V1">
       <actions>
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES] Production systems initialized for v411. S/M salvage, refit, persistent inventory, delayed Black Market progression, rotating dealer stock, atomic merged missile-bank salvage/refit, and a removable save-independent manifest are active. Wreck Mining &amp; Fabrication BETA defaults off; when enabled it adds finite personal-inventory salvage, armed-wreck fragments, core refinement, exact learned patterns, and S/M weapon/M-turret fabrication. Wrecks are not mutated. The developer-only read-only wreck probe remains separately gated. Player sales pay 60 percent, dealer purchases cost 120 percent, and generated component stock plus SES-owned shady-guy item stock refresh lazily on randomized 1-2 hour production windows.'" />
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES] Production systems initialized for v510. S/M salvage, refit, persistent inventory, delayed Black Market progression, rotating dealer stock, atomic merged missile-bank salvage/refit, and a removable save-independent manifest are active. Wreck Mining &amp; Fabrication BETA defaults off; when enabled it adds finite personal-inventory salvage, armed-wreck fragments, core refinement, exact learned patterns, and S/M weapon/M-turret fabrication. Wrecks are not mutated. The developer-only read-only wreck probe remains separately gated. Player sales pay 60 percent, dealer purchases cost 120 percent, and generated component stock plus SES-owned shady-guy item stock refresh lazily on randomized 1-2 hour production windows.'" />
       </actions>
     </cue>
 
@@ -3510,10 +3481,21 @@
     <cue name="SES_Wreck_Salvage_Production_V1">
       <actions>
         <set_value name="global.$SES_Wreck_Mining_Beta_Enabled" exact="true" />
-        <set_value name="global.$SES_LXL_Salvage_Beta_Enabled" exact="false" />
         <!-- Publish the now-enabled fabrication state (Crafting menu tab). -->
         <signal_cue_instantly cue="md.SES_Wreck_Fabrication.SES_Fabrication_Publish_V1" />
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES] Wreck salvage, fabrication and Systems research are production features; L/XL ship salvage stays a disabled BETA placeholder.'" />
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES] Wreck salvage, fabrication and Systems research are production features.'" />
+      </actions>
+    </cue>
+
+    <!-- One-time switch for existing saves (v5.0): drone work and L/XL crafting are
+         production now. The startup cue above has already run in those saves. -->
+    <cue name="SES_LXL_Production_V1">
+      <actions>
+        <set_value name="global.$SES_LXL_Salvage_Beta_Enabled" exact="true" />
+        <!-- Map rows, L/XL research rows and the Crafting tab follow the flag. -->
+        <signal_cue_instantly cue="md.SES_Drone_Salvage.SES_Drone_Publish_V1" />
+        <signal_cue_instantly cue="md.SES_Wreck_Fabrication.SES_Fabrication_Publish_V1" />
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES] Drone work and L/XL crafting are production features (v5.0).'" />
       </actions>
     </cue>
 
@@ -3523,7 +3505,7 @@
           <set_value name="global.$SES_Wreck_Harvest_State" exact="table[]" />
         </do_if>
         <set_value name="global.$SES_Wreck_Mining_Beta_Version" exact="1" />
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][WRECK BETA] Finite harvesting initialized for v411. enabled=%s. The default-off BETA accepts six verified ship mining lasers and physical mining-turret hits from the currently piloted ship on unclaimed S/M wrecks. It stores materials in personal inventory and never mutates the wreck. New armed wrecks can yield core fragments; refinement, exact patterns and fabrication are BETA-gated. The BETA All dropdown can direct all mining turrets to the selected eligible wreck while combat turret modes remain unchanged.'.[
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][WRECK BETA] Finite harvesting initialized for v510. enabled=%s. The default-off BETA accepts six verified ship mining lasers and physical mining-turret hits from the currently piloted ship on unclaimed S/M wrecks. It stores materials in personal inventory and never mutates the wreck. New armed wrecks can yield core fragments; refinement, exact patterns and fabrication are BETA-gated. The BETA All dropdown can direct all mining turrets to the selected eligible wreck while combat turret modes remain unchanged.'.[
           @global.$SES_Wreck_Mining_Beta_Enabled
         ]" />
       </actions>
@@ -3770,7 +3752,7 @@
 
     <cue name="SES_Wreck_Mining_ReadOnly_Probe_V1_Startup">
       <actions>
-        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][WRECK PROBE] Read-only S/M wreck-mining probe v1 initialized for v411. gate=%s, developerhelpers=%s, debuglogging=%s. The probe records qualifying hit cadence and wreck metadata only; it grants no wares, changes no cargo or ledger state, and does not mutate or claim wrecks.'.[
+        <debug_text chance="global.$SES_Debug_Log_Chance" text="'[SES][WRECK PROBE] Read-only S/M wreck-mining probe v1 initialized for v510. gate=%s, developerhelpers=%s, debuglogging=%s. The probe records qualifying hit cadence and wreck metadata only; it grants no wares, changes no cargo or ledger state, and does not mutate or claim wrecks.'.[
           @global.$SES_Debug_Keys_Enabled and @global.$SES_Debug_Log_Enabled,
           @global.$SES_Debug_Keys_Enabled,
           @global.$SES_Debug_Log_Enabled
@@ -7058,7 +7040,7 @@
         </do_for_each>
         <do_if value="@global.$SES_M5_Native_Planners_Experimental_Enabled and $Rows.count gt 0">
           <set_value name="player.entity.$SES_M5_Native_PlannerData" exact="table[
-            $version = 'v411',
+            $version = 'v510',
             $kind = 'salvage_result',
             $targetname = $TargetName,
             $results = $Rows,
@@ -8488,7 +8470,7 @@
             </do_for_each>
           </do_if>
           <set_value name="player.entity.$SES_M5_Native_PlannerData" exact="table[
-            $version = 'v411',
+            $version = 'v510',
             $kind = 'weld',
             $targetname = if $InventoryInstallTarget then $InventoryInstallTarget.knownname else '--',
             $targetok = $InventoryInstallTargetOK,

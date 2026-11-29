@@ -61,8 +61,12 @@
       <do_if value="not $site">
         <resume label="finish"/>
       </do_if>
-      <do_if value="$ship.sector != $site.sector or $ship.bboxdistanceto.{$site} gt 1500m">
+      <!-- Close enough = inside MD's work range (with margin); a fixed 1500 m
+           was never reached at XL carrier wrecks (MCP run 55). -->
+      <set_value name="$closeenough" exact="(if @global.$SES_Drone_Settings.$range then global.$SES_Drone_Settings.$range else 3km) * 0.8"/>
+      <do_if value="$ship.sector != $site.sector or $ship.bboxdistanceto.{$site} gt $closeenough">
         <set_value name="$approaches" operation="add"/>
+        <debug_text text="'[SES][DRONE] %s approach %s to %s size=%s bboxdist=%s limit=%s'.[$ship, $approaches, $site, $site.size, $ship.bboxdistanceto.{$site}, $closeenough]" chance="$log"/>
         <do_if value="$approaches gt 5">
           <debug_text text="'[SES][DRONE] %s could not stay near %s; order fails.'.[$ship, $site]" chance="$log"/>
           <do_if value="@$ship.order.isrunning">

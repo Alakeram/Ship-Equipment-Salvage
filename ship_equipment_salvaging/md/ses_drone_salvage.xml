@@ -51,6 +51,25 @@
         <set_value name="player.entity.$SES_LXL_Salvage_Beta_Enabled" exact="if @global.$SES_LXL_Salvage_Beta_Enabled then true else false" />
       </actions>
       <cues>
+        <!-- GalNet article announcing drone work, once per save, so players who
+             get the update automatically learn what changed (as with the Black
+             Market article, md/ses_equipment_salvager_probe.xml). -->
+        <cue name="SES_LXL_News_V1" checkinterval="10s">
+          <conditions>
+            <check_value value="@global.$SES_LXL_Salvage_Beta_Enabled and not @global.$SES_LXL_News_V1" />
+          </conditions>
+          <delay exact="45s" />
+          <actions>
+            <set_value name="global.$SES_LXL_News_V1" exact="true" />
+            <write_incoming_message
+              source="readtext.{1171361}.{631}"
+              highpriority="true"
+              title="readtext.{1171361}.{1302}"
+              text="readtext.{1171361}.{1303}" />
+            <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][DRONE] GalNet drone-work article written. age=%s'.[player.age]" />
+          </actions>
+        </cue>
+
         <!-- The Lua menu row reads the L/XL BETA gate from the player blackboard.
              Published at start, after every load and on option changes. -->
         <cue name="SES_Drone_Publish_V1" instantiate="true">
@@ -63,6 +82,8 @@
           </conditions>
           <actions>
             <set_value name="player.entity.$SES_LXL_Salvage_Beta_Enabled" exact="if @global.$SES_LXL_Salvage_Beta_Enabled then true else false" />
+            <!-- The L/XL research rows follow the BETA. -->
+            <signal_cue_instantly cue="md.SES_Systems_Research.SES_Systems_Init_V1" />
           </actions>
         </cue>
 
@@ -485,6 +506,13 @@
           <do_if value="$RelFragments gt 0">
             <add_inventory entity="$RelRecipient" ware="ware.ses_functional_core_fragment" exact="$RelFragments" />
             <set_value name="$RelSummary" exact="$RelSummary + (if $RelSummary == '' then '' else ', ') + '%s x %s'.[$RelFragments, ware.ses_functional_core_fragment.name]" />
+          </do_if>
+          <!-- L/XL wrecks count as teardowns for the maker's L/XL research. -->
+          <do_if value="$RelRecord.$size == 'l' or $RelRecord.$size == 'xl'">
+            <run_actions ref="md.SES_Systems_Research.SES_Systems_LXL_Wreck_Credit_V1">
+              <param name="Wreck" value="$Wreck" />
+              <param name="Size" value="$RelRecord.$size" />
+            </run_actions>
           </do_if>
         </do_if>
 

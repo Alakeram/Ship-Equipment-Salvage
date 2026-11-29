@@ -39,6 +39,8 @@
             <!-- Finished or failed jobs whose order already ended. -->
             <do_for_each name="$OldId" in="global.$SES_Remote_Jobs.keys.list">
               <set_value name="$OldJob" exact="global.$SES_Remote_Jobs.{$OldId}" />
+              <!-- Mass traffic network ids are invalid after a load. -->
+              <remove_value name="$OldJob.$dronenet" />
               <do_if value="(@$OldJob.$state == 'done' or @$OldJob.$state == 'failed' or not @$OldJob.$ship.exists) and player.age gt @$OldJob.$created + 600s">
                 <do_if value="@$OldJob.$suit.exists">
                   <destroy_object object="$OldJob.$suit" explosion="false" />
@@ -81,13 +83,20 @@
                 <param name="Ship" value="$Ship" />
               </run_actions>
               <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][REMOTE] Menu order mode=%s ship=%s target=%s problem=%s targetok=%s busy=%s droneship=%s'.[$Mode, $Ship, $Target, $Problem, $TargetOK, $Busy, $IsDroneShip]" />
-              <do_if value="$Problem">
-                <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{$Problem}]" />
+              <!-- Refit by repair drones with the full-plan planner, any ship size
+                   (md/ses_lxl_outfit.xml, L/XL BETA). Regulator ships keep the
+                   empty-slot weld below. -->
+              <do_if value="$Mode == 'weld' and (@$Target.isclass.ship_l or @$Target.isclass.ship_xl or $IsDroneShip)">
+                <signal_cue_instantly cue="md.SES_LXL_Outfit.SES_LXL_Outfit_Open_V1" param="table[$ship = $Ship, $target = $Target]" />
               </do_if>
-              <do_elseif value="not $TargetOK or ($Ship == $Target and not $IsDroneShip) or not @global.$SES_M5_Native_Planners_Experimental_Enabled">
+              <do_elseif value="$Problem">
+                <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{$Problem}]" />
+              </do_elseif>
+              <!-- A ship may work on itself, regulator ships too (Marek, 2026-11-15). -->
+              <do_elseif value="not $TargetOK or not @global.$SES_M5_Native_Planners_Experimental_Enabled">
                 <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{1262}]" />
               </do_elseif>
-              <do_elseif value="$Busy">
+              <do_elseif value="$Busy or @$Ship.order.id == 'SESRefitHold' or @$Target.order.id == 'SESRefitHold'">
                 <show_notification text="readtext.{1171361}.{1266}" />
               </do_elseif>
               <do_elseif value="$Mode == 'salvage'">
@@ -270,6 +279,22 @@
               </do_if>
               <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][REMOTE] Job %s aborted by its order. state=%s'.[$Id, $Job.$state]" />
             </do_elseif>
+            <!-- The target's refit hold was cancelled before the work started
+                 (new orders from the player, or it fled): the job is off. -->
+            <do_elseif value="$Event == 'target_released'">
+              <do_if value="$Job.$state == 'queued' or $Job.$state == 'busy'">
+                <set_value name="$JobShip" exact="$Job.$ship" />
+                <remove_value name="global.$SES_Remote_Jobs.{$Id}" />
+                <do_all exact="@$JobShip.orders.count" counter="$i">
+                  <do_if value="$JobShip.orders.{$i}.id == 'SESRemoteService' and @$JobShip.orders.{$i}.$jobid == $Id">
+                    <cancel_order order="$JobShip.orders.{$i}" />
+                    <break />
+                  </do_if>
+                </do_all>
+                <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{1301}]" />
+                <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][REMOTE] Job %s cancelled, the target left its refit hold.'.[$Id]" />
+              </do_if>
+            </do_elseif>
             <!-- Cosmetic crew EVA while the player can see the work (the order
                  only asks for it in visible attention): a crew member in a
                  spacesuit flies from the service ship to the target, waits out
@@ -322,7 +347,10 @@
                 <param name="Target" value="$Job.$target" />
                 <param name="Mode" value="$Job.$mode" />
               </run_actions>
-              <do_if value="not $Problem and $TargetOK and not (@$Job.$ship.sector == $Job.$target.sector and $Job.$ship.bboxdistanceto.{$Job.$target} le 2km)">
+              <!-- Drone refits: the same size-based reach as the order, plus its 200 m
+                   margin, measured to what a docked target is docked at. -->
+              <set_value name="$ReachTo" exact="if $Job.$mode == 'lxlweld' and @$Job.$target.dock.container.exists then $Job.$target.dock.container else $Job.$target" />
+              <do_if value="not $Problem and $TargetOK and not (@$Job.$ship.sector == $Job.$target.sector and ($Job.$ship == $Job.$target or $Job.$ship.bboxdistanceto.{$ReachTo} le (if $Job.$mode == 'lxlweld' then [2km, $Job.$ship.size + $ReachTo.size + 700m].max else 2km)))">
                 <set_value name="$Problem" exact="1262" />
               </do_if>
               <do_if value="$Problem or not $TargetOK">
@@ -336,7 +364,16 @@
               <do_else>
                 <set_value name="$Job.$state" exact="'applying'" />
                 <set_value name="global.$SES_Remote_Apply" exact="table[$id = $Id, $mode = $Job.$mode, $ship = $Job.$ship, $target = $Job.$target, $started = player.age]" />
-                <do_if value="$Job.$mode == 'salvage'">
+                <do_if value="$Job.$mode == 'lxlweld'">
+                  <!-- L/XL full-plan loadout: applied and settled at once. -->
+                  <run_actions ref="md.SES_LXL_Outfit.SES_LXL_Outfit_Apply_V1" result="$LxlInstalled">
+                    <param name="Job" value="$Job" />
+                  </run_actions>
+                  <remove_value name="global.$SES_Remote_Apply" />
+                  <set_value name="$Job.$state" exact="if $LxlInstalled gt 0 then 'done' else 'failed'" />
+                  <set_value name="$Job.$done" exact="$LxlInstalled" />
+                </do_if>
+                <do_elseif value="$Job.$mode == 'salvage'">
                   <set_value name="global.$SES_Selection_Menu_Request" exact="$Job.$request" />
                   <set_value name="global.$SES_Selection_Menu_Token" exact="$Job.$request.$token" />
                   <set_value name="global.$SES_Salvage_Plan" exact="$Job.$plan" />
@@ -350,7 +387,7 @@
                   <remove_value name="global.$SES_Salvage_Plan_Result_Window_Rows" />
                   <remove_value name="global.$SES_Salvage_Plan_Result_Window_Target" />
                   <signal_cue_instantly cue="md.SES_Equipment_Salvager_Probe.SES_Salvage_Multi_Plan_Apply_Scheduler_V1" param="'remote_service'" />
-                </do_if>
+                </do_elseif>
                 <do_else>
                   <set_value name="global.$SES_Weld_Plan" exact="$Job.$plan" />
                   <set_value name="global.$SES_Weld_Plan_Target" exact="$Job.$target" />
@@ -459,6 +496,10 @@
         <run_actions ref="SES_Remote_Is_Drone_Ship_V1" result="$IsDroneShip">
           <param name="Ship" value="$Ship" />
         </run_actions>
+        <!-- L/XL outfitting is drone work only. -->
+        <do_if value="$Mode == 'lxlweld' and not $IsDroneShip">
+          <return value="1283" />
+        </do_if>
         <do_if value="$IsDroneShip">
           <return value="0" />
         </do_if>
@@ -479,6 +520,10 @@
         <param name="Mode" />
       </params>
       <actions>
+        <!-- Drone refit (md/ses_lxl_outfit.xml): own S/M/L/XL ships. -->
+        <do_if value="$Mode == 'lxlweld'">
+          <return value="@$Target.exists and ($Target.isclass.ship_s or $Target.isclass.ship_m or $Target.isclass.ship_l or $Target.isclass.ship_xl) and $Target.isplayerowned and $Target.isoperational and not $Target.iswreck and not $Target.isconstruction and not @$Target.boardingoperation and not @$Target.boardingoperations.count and not @$Target.boardingmarines.count" />
+        </do_if>
         <do_if value="not @$Target.exists or not $Target.isclass.ship or $Target.isclass.ship_l or $Target.isclass.ship_xl or $Target.iswreck or $Target.isconstruction">
           <return value="false" />
         </do_if>
@@ -580,6 +625,16 @@
             <param name="target" value="$Target" />
             <param name="jobid" value="$Id" />
           </create_order>
+          <!-- An own target holds in place until the job ends, as with drone refits
+               (aiscripts/order.ses.refit.hold.xml), so the crew isn't left chasing
+               it (Marek, 2026-11-15). Not on a self-service, the player's ship, a
+               ship without a pilot or a docked ship (cancelling undocks it). -->
+          <do_if value="$Target != $Ship and @$Target.isplayerowned and $Target != player.controlled and @$Target.assignedpilot.exists and not @$Target.dock">
+            <cancel_all_orders object="$Target" />
+            <create_order object="$Target" id="'SESRefitHold'" immediate="true">
+              <param name="jobid" value="$Id" />
+            </create_order>
+          </do_if>
           <show_notification text="readtext.{1171361}.{if $Mode == 'salvage' then 1255 else 1256}.[$Ship.knownname, $Quantity, $Target.knownname]" />
           <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][REMOTE] Queued job=%s mode=%s ship=%s target=%s rows=%s quantity=%s seconds=%s'.[$Id, $Mode, $Ship, $Target, global.$SES_Remote_Jobs.{$Id}.$plan.count, $Quantity, $Seconds]" />
         </do_else>

@@ -387,6 +387,20 @@
       <price min="160000" average="200000" max="240000" />
       <icon video="ware_inventory_basicweaponchamber_macro" />
     </ware>
+    <ware id="research_ses_arg_lxl" name="{1171361,1167}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="901">
+      <price min="1" average="1" max="1" />
+      <research time="7200">
+        <research><ware ware="research_ses_arg_2" /><ware ware="research_ses_arg_lxl_pre" /></research>
+      </research>
+    </ware>
+    <ware id="research_ses_arg_lxl_pre" name="{1171361,1192}" description="{1171361,1192}" transport="research" volume="1" tags="missiononly research" sortorder="901">
+      <price min="1" average="1" max="1" />
+      <research time="10" />
+    </ware>
+    <ware id="ses_schem_arg_lxl" name="{1171361,1173}" description="{1171361,1179}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
+      <price min="400000" average="500000" max="600000" />
+      <icon video="ware_inventory_basicweaponchamber_macro" />
+    </ware>
     <ware id="research_ses_bor_1" name="{1171361,1111}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="902">
       <price min="1" average="1" max="1" />
       <research time="1800">
@@ -427,6 +441,20 @@
     </ware>
     <ware id="ses_schem_bor_3" name="{1171361,1116}" description="{1171361,1191}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
       <price min="160000" average="200000" max="240000" />
+      <icon video="ware_inventory_basicweaponchamber_macro" />
+    </ware>
+    <ware id="research_ses_bor_lxl" name="{1171361,1168}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="902">
+      <price min="1" average="1" max="1" />
+      <research time="7200">
+        <research><ware ware="research_ses_bor_2" /><ware ware="research_ses_bor_lxl_pre" /></research>
+      </research>
+    </ware>
+    <ware id="research_ses_bor_lxl_pre" name="{1171361,1192}" description="{1171361,1192}" transport="research" volume="1" tags="missiononly research" sortorder="902">
+      <price min="1" average="1" max="1" />
+      <research time="10" />
+    </ware>
+    <ware id="ses_schem_bor_lxl" name="{1171361,1174}" description="{1171361,1179}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
+      <price min="400000" average="500000" max="600000" />
       <icon video="ware_inventory_basicweaponchamber_macro" />
     </ware>
     <ware id="research_ses_par_1" name="{1171361,1121}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="903">
@@ -471,6 +499,20 @@
       <price min="160000" average="200000" max="240000" />
       <icon video="ware_inventory_basicweaponchamber_macro" />
     </ware>
+    <ware id="research_ses_par_lxl" name="{1171361,1169}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="903">
+      <price min="1" average="1" max="1" />
+      <research time="7200">
+        <research><ware ware="research_ses_par_2" /><ware ware="research_ses_par_lxl_pre" /></research>
+      </research>
+    </ware>
+    <ware id="research_ses_par_lxl_pre" name="{1171361,1192}" description="{1171361,1192}" transport="research" volume="1" tags="missiononly research" sortorder="903">
+      <price min="1" average="1" max="1" />
+      <research time="10" />
+    </ware>
+    <ware id="ses_schem_par_lxl" name="{1171361,1175}" description="{1171361,1179}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
+      <price min="400000" average="500000" max="600000" />
+      <icon video="ware_inventory_basicweaponchamber_macro" />
+    </ware>
     <ware id="research_ses_spl_1" name="{1171361,1131}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="904">
       <price min="1" average="1" max="1" />
       <research time="1800">
@@ -511,6 +553,20 @@
     </ware>
     <ware id="ses_schem_spl_3" name="{1171361,1136}" description="{1171361,1191}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
       <price min="160000" average="200000" max="240000" />
+      <icon video="ware_inventory_basicweaponchamber_macro" />
+    </ware>
+    <ware id="research_ses_spl_lxl" name="{1171361,1170}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="904">
+      <price min="1" average="1" max="1" />
+      <research time="7200">
+        <research><ware ware="research_ses_spl_2" /><ware ware="research_ses_spl_lxl_pre" /></research>
+      </research>
+    </ware>
+    <ware id="research_ses_spl_lxl_pre" name="{1171361,1192}" description="{1171361,1192}" transport="research" volume="1" tags="missiononly research" sortorder="904">
+      <price min="1" average="1" max="1" />
+      <research time="10" />
+    </ware>
+    <ware id="ses_schem_spl_lxl" name="{1171361,1176}" description="{1171361,1179}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
+      <price min="400000" average="500000" max="600000" />
       <icon video="ware_inventory_basicweaponchamber_macro" />
     </ware>
     <ware id="research_ses_tel_1" name="{1171361,1141}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="905">
@@ -555,6 +611,20 @@
       <price min="160000" average="200000" max="240000" />
       <icon video="ware_inventory_basicweaponchamber_macro" />
     </ware>
+    <ware id="research_ses_tel_lxl" name="{1171361,1171}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="905">
+      <price min="1" average="1" max="1" />
+      <research time="7200">
+        <research><ware ware="research_ses_tel_2" /><ware ware="research_ses_tel_lxl_pre" /></research>
+      </research>
+    </ware>
+    <ware id="research_ses_tel_lxl_pre" name="{1171361,1192}" description="{1171361,1192}" transport="research" volume="1" tags="missiononly research" sortorder="905">
+      <price min="1" average="1" max="1" />
+      <research time="10" />
+    </ware>
+    <ware id="ses_schem_tel_lxl" name="{1171361,1177}" description="{1171361,1179}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
+      <price min="400000" average="500000" max="600000" />
+      <icon video="ware_inventory_basicweaponchamber_macro" />
+    </ware>
     <ware id="research_ses_ter_1" name="{1171361,1151}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="906">
       <price min="1" average="1" max="1" />
       <research time="2700">
@@ -595,6 +665,20 @@
     </ware>
     <ware id="ses_schem_ter_3" name="{1171361,1156}" description="{1171361,1191}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
       <price min="160000" average="200000" max="240000" />
+      <icon video="ware_inventory_basicweaponchamber_macro" />
+    </ware>
+    <ware id="research_ses_ter_lxl" name="{1171361,1172}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="906">
+      <price min="1" average="1" max="1" />
+      <research time="10800">
+        <research><ware ware="research_ses_ter_2" /><ware ware="research_ses_ter_lxl_pre" /></research>
+      </research>
+    </ware>
+    <ware id="research_ses_ter_lxl_pre" name="{1171361,1192}" description="{1171361,1192}" transport="research" volume="1" tags="missiononly research" sortorder="906">
+      <price min="1" average="1" max="1" />
+      <research time="10" />
+    </ware>
+    <ware id="ses_schem_ter_lxl" name="{1171361,1178}" description="{1171361,1179}" transport="inventory" volume="1" tags="inventory noblueprint noplayerblueprint">
+      <price min="400000" average="500000" max="600000" />
       <icon video="ware_inventory_basicweaponchamber_macro" />
     </ware>
     <ware id="research_ses_com_1" name="{1171361,1161}" description="{1171361,1190}" transport="research" volume="1" tags="research" sortorder="907">

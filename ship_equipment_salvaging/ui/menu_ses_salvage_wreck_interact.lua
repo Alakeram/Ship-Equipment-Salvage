@@ -73,6 +73,31 @@ local function sesText(id, fallback)
     return fallback
 end
 
+-- All SES rows sit in their own "Ship Equipment Salvaging" submenu, through the
+-- custom groups UI Extensions adds to the menu (its "Custom Actions" and
+-- "Custom Orders" sections; group ids starting "actions_"/"orders_" go to only
+-- one of them). A UIX without the groups keeps the rows in the native sections.
+local SES_GROUPS = {
+    interaction = "actions_ses_equipment_salvaging",
+    selected_orders = "orders_ses_equipment_salvaging",
+}
+
+local function ensureGroups()
+    if not interactMenu or type(interactMenu.Add_Custom_Actions_Group) ~= "function" then return end
+    local title = sesText(1, "Ship Equipment Salvaging")
+    for _, group in pairs(SES_GROUPS) do
+        pcall(interactMenu.Add_Custom_Actions_Group, group, title)
+    end
+end
+
+local function sesInsert(section, entry)
+    local group = SES_GROUPS[section]
+    if group and type(interactMenu.actions) == "table" and interactMenu.actions[group] then
+        section = group
+    end
+    interactMenu.insertInteractionContent(section, entry)
+end
+
 local function betaEnabled()
     if not GetNPCBlackboard then return false end
     local ok, value = pcall(GetNPCBlackboard, componentID(C.GetPlayerID()), "$SES_Wreck_Mining_Beta_Enabled")
@@ -178,7 +203,7 @@ local function insertSalvageWreck()
         local ok, result = pcall(interactMenu.orderIconText, ORDER_ID)
         if ok and type(result) == "string" then iconText = result end
     end
-    interactMenu.insertInteractionContent("selected_orders", {
+    sesInsert("selected_orders", {
         type = CONTENT_TYPE,
         text = iconText .. sesText(930, "Salvage Wreck"),
         script = salvageWreck,
@@ -242,7 +267,7 @@ local function insertSalvageInArea()
         local ok, result = pcall(interactMenu.orderIconText, AREA_ORDER_ID)
         if ok and type(result) == "string" then iconText = result end
     end
-    interactMenu.insertInteractionContent("selected_orders", {
+    sesInsert("selected_orders", {
         type = AREA_CONTENT_TYPE,
         text = iconText .. sesText(938, "Riptide Salvage in Area"),
         script = salvageInArea,
@@ -296,19 +321,26 @@ local function carries(entity, wareid)
     return type(entry) == "table" and (tonumber(entry.amount) or 0) > 0
 end
 
--- The right-clicked ship when it is an intact S/M ship.
+-- L/XL ships are outfitting targets with the L/XL BETA on
+-- (md/ses_lxl_outfit.xml); only drone ships weld them, and no salvage yet.
+local function isLargeShip(target64)
+    return C.IsComponentClass(target64, "ship_l") or C.IsComponentClass(target64, "ship_xl")
+end
+
+-- The right-clicked ship when it is an intact S/M ship (or L/XL, BETA).
 local function remoteTarget()
     if not interactMenu or not interactMenu.componentSlot or not interactMenu.componentSlot.component then return nil end
     local ok, target64 = pcall(componentID, interactMenu.componentSlot.component)
     if not ok or not target64 or target64 == 0 then return nil end
     if IsValidComponent and not IsValidComponent(target64) then return nil end
-    if not (C.IsComponentClass(target64, "ship_s") or C.IsComponentClass(target64, "ship_m")) then return nil end
+    if not (C.IsComponentClass(target64, "ship_s") or C.IsComponentClass(target64, "ship_m") or (lxlBetaEnabled() and isLargeShip(target64))) then return nil end
     if GetComponentData(target64, "iswreck") then return nil end
     return target64
 end
 
 local function remoteTargetOK(target64, mode)
     local isPlayerOwned, owner, pilot = GetComponentData(target64, "isplayerowned", "owner", "pilot")
+    if isLargeShip(target64) then return mode == "weld" and isPlayerOwned == true end
     if mode == "weld" then return isPlayerOwned == true end
     if isPlayerOwned == true then return true end
     return owner == "ownerless" and (not pilot or pilot == 0)
@@ -341,7 +373,8 @@ local function remoteShips(target64, mode, requireCrew)
             and GetComponentData(ship64, "isplayerowned") == true
             and assignedPilot(ship64) then
             local drone = isDroneShip(ship64)
-            if drone or (ship64 ~= target64
+            -- A regulator ship may also work on itself (Marek, 2026-11-15).
+            if drone or (not isLargeShip(target64)
                 and carries(assignedPilot(ship64), REMOTE_TOOL[mode])
                 and ((not requireCrew) or serviceCrew(ship64) > 0)) then
                 result[#result + 1] = ship64
@@ -380,9 +413,13 @@ local function insertRemoteService()
     for _, entry in ipairs({ { mode = "salvage", text = 1248, fallback = "Salvage Equipment" }, { mode = "weld", text = 1249, fallback = "Weld Equipment" } }) do
         if remoteTargetOK(target64, entry.mode) and #remoteShips(target64, entry.mode, false) > 0 then
             local ready = #remoteShips(target64, entry.mode, true) > 0
-            interactMenu.insertInteractionContent("selected_orders", {
+            -- A drone ship's job is a full refit (fill, empty, swap), on any size;
+            -- the first ready ship is the one that takes the order.
+            local first = remoteShips(target64, entry.mode, true)[1]
+            local text = (entry.mode == "weld" and (isLargeShip(target64) or (first and isDroneShip(first)))) and sesText(1295, "Refit Equipment") or sesText(entry.text, entry.fallback)
+            sesInsert("selected_orders", {
                 type = "ses_remote_" .. entry.mode,
-                text = iconText .. sesText(entry.text, entry.fallback),
+                text = iconText .. text,
                 script = function () return remoteOrder(entry.mode) end,
                 active = ready,
                 mouseOverText = (not ready) and sesText(1269, "No service crew aboard.") or nil,
@@ -438,7 +475,7 @@ local function insertHandover()
         rows[#rows + 1] = { action = 3, text = 1254, fallback = "Take Regulators from Pilot" }
     end
     for _, row in ipairs(rows) do
-        interactMenu.insertInteractionContent("interaction", {
+        sesInsert("interaction", {
             type = "ses_regulator_handover_" .. row.action,
             text = sesText(row.text, row.fallback),
             script = function () return handover(ship64, row.action) end,
@@ -516,7 +553,7 @@ local function insertDeconstructWreck()
         local ok, result = pcall(interactMenu.orderIconText, DRONE_ORDER_ID)
         if ok and type(result) == "string" then iconText = result end
     end
-    interactMenu.insertInteractionContent("selected_orders", {
+    sesInsert("selected_orders", {
         type = "ses_drone_deconstruct",
         text = iconText .. sesText(1270, "Deconstruct Wreck"),
         script = deconstructWreck,
@@ -528,7 +565,18 @@ local function insertDeconstructWreck()
     })
 end
 
+-- Right-clicking an order, sync point, mission, fleet unit and so on opens the
+-- same menu for that item; vanilla then hides its ship actions
+-- (menu_interactmenu.lua prepareSections), so SES does too.
+local function specialContext()
+    local m = interactMenu
+    return m.componentOrder or m.syncpoint or m.syncpointorder or m.intersectordefencegroup
+        or m.construction or m.mission or m.missionoffer or m.subordinategroup
+        or m.fleetunit or m.selectedfleetunit
+end
+
 local function insertSesOrders()
+    if specialContext() then return end
     pcall(insertSalvageWreck)
     pcall(insertDeconstructWreck)
     pcall(insertSalvageInArea)
@@ -541,6 +589,8 @@ local function registerCallbacks()
     local ok, menu = pcall(Helper.getMenu, "InteractMenu")
     if not ok or not menu or type(menu.registerCallback) ~= "function" then return false end
     interactMenu = menu
+    -- Before the menu first opens: its action lists are built from the sections.
+    ensureGroups()
     if not ses.callbacksRegistered then
         interactMenu.registerCallback("prepareSections_on_end", insertSesOrders, "ses_salvage_wreck_order")
         ses.callbacksRegistered = true

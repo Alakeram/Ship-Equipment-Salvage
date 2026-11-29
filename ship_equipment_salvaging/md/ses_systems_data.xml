@@ -11,144 +11,198 @@
             $research = ware.research_ses_arg_1, $researchid = 'research_ses_arg_1', $pre = ware.research_ses_arg_1_pre,
             $schematic = ware.ses_schem_arg_1, $nametext = 1101,
             $teardowns = 3,
-            $components = [[ware.ses_comp_arg_propulsion_basic, 6], [ware.ses_comp_arg_shield_basic, 2], [ware.ses_comp_arg_turret_basic, 8], [ware.ses_comp_arg_weapon_basic, 2], [ware.ses_salvaged_metal, 36]],
-            $wareids = ['engine_arg_m_allround_01_mk1', 'engine_arg_m_combat_01_mk1', 'engine_arg_m_travel_01_mk1', 'engine_arg_s_allround_01_mk1', 'engine_arg_s_combat_01_mk1', 'engine_arg_s_travel_01_mk1', 'shield_arg_m_standard_01_mk1', 'shield_arg_s_standard_01_mk1', 'turret_arg_m_beam_01_mk1', 'turret_arg_m_flak_01_mk1', 'turret_arg_m_gatling_01_mk1', 'turret_arg_m_laser_01_mk1', 'turret_arg_m_mining_01_mk1', 'turret_arg_m_plasma_01_mk1', 'turret_arg_m_shotgun_01_mk1', 'turret_gen_m_scrapbeam_01_mk1', 'weapon_arg_m_ion_01_mk1', 'weapon_arg_s_ion_01_mk1']
+            $components = [[ware.ses_comp_arg_propulsion_basic, 10], [ware.ses_comp_arg_shield_basic, 2], [ware.ses_comp_arg_turret_basic, 8], [ware.ses_comp_arg_weapon_basic, 2], [ware.ses_salvaged_metal, 44]],
+            $wareids = ['engine_arg_m_allround_01_mk1', 'engine_arg_m_combat_01_mk1', 'engine_arg_m_travel_01_mk1', 'engine_arg_s_allround_01_mk1', 'engine_arg_s_combat_01_mk1', 'engine_arg_s_travel_01_mk1', 'shield_arg_m_standard_01_mk1', 'shield_arg_s_standard_01_mk1', 'thruster_gen_m_allround_01_mk1', 'thruster_gen_m_combat_01_mk1', 'thruster_gen_s_allround_01_mk1', 'thruster_gen_s_combat_01_mk1', 'turret_arg_m_beam_01_mk1', 'turret_arg_m_flak_01_mk1', 'turret_arg_m_gatling_01_mk1', 'turret_arg_m_laser_01_mk1', 'turret_arg_m_mining_01_mk1', 'turret_arg_m_plasma_01_mk1', 'turret_arg_m_shotgun_01_mk1', 'turret_gen_m_scrapbeam_01_mk1', 'weapon_arg_m_ion_01_mk1', 'weapon_arg_s_ion_01_mk1']
           ],
           table[
             $group = 'arg', $tier = 2, $sortorder = 901,
             $research = ware.research_ses_arg_2, $researchid = 'research_ses_arg_2', $pre = ware.research_ses_arg_2_pre,
             $schematic = ware.ses_schem_arg_2, $nametext = 1102,
             $teardowns = 5,
-            $components = [[ware.ses_comp_arg_propulsion_basic, 12], [ware.ses_comp_arg_shield_basic, 4], [ware.ses_comp_arg_weapon_basic, 4], [ware.ses_salvaged_metal, 40]],
-            $wareids = ['engine_arg_m_allround_01_mk2', 'engine_arg_m_combat_01_mk2', 'engine_arg_m_travel_01_mk2', 'engine_arg_s_allround_01_mk2', 'engine_arg_s_combat_01_mk2', 'engine_arg_s_travel_01_mk2', 'shield_arg_m_standard_01_mk2', 'shield_arg_s_standard_01_mk2', 'weapon_arg_m_ion_01_mk2', 'weapon_arg_s_ion_01_mk2']
+            $components = [[ware.ses_comp_arg_propulsion_basic, 20], [ware.ses_comp_arg_shield_basic, 4], [ware.ses_comp_arg_weapon_basic, 4], [ware.ses_salvaged_metal, 56]],
+            $wareids = ['engine_arg_m_allround_01_mk2', 'engine_arg_m_combat_01_mk2', 'engine_arg_m_travel_01_mk2', 'engine_arg_s_allround_01_mk2', 'engine_arg_s_combat_01_mk2', 'engine_arg_s_travel_01_mk2', 'shield_arg_m_standard_01_mk2', 'shield_arg_s_standard_01_mk2', 'thruster_gen_m_allround_01_mk2', 'thruster_gen_m_combat_01_mk2', 'thruster_gen_s_allround_01_mk2', 'thruster_gen_s_combat_01_mk2', 'weapon_arg_m_ion_01_mk2', 'weapon_arg_s_ion_01_mk2']
           ],
           table[
             $group = 'arg', $tier = 3, $sortorder = 901,
             $research = ware.research_ses_arg_3, $researchid = 'research_ses_arg_3', $pre = ware.research_ses_arg_3_pre,
             $schematic = ware.ses_schem_arg_3, $nametext = 1103,
-            $teardowns = 6,
-            $components = [[ware.ses_comp_arg_propulsion_basic, 12], [ware.ses_comp_arg_shield_basic, 2], [ware.ses_comp_arg_propulsion_advanced, 6], [ware.ses_comp_arg_shield_advanced, 1], [ware.ses_salvaged_metal, 42]],
-            $wareids = ['engine_arg_m_allround_01_mk3', 'engine_arg_m_combat_01_mk3', 'engine_arg_m_travel_01_mk3', 'engine_arg_s_allround_01_mk3', 'engine_arg_s_combat_01_mk3', 'engine_arg_s_travel_01_mk3', 'shield_arg_s_standard_01_mk3']
+            $teardowns = 8,
+            $components = [[ware.ses_comp_arg_propulsion_basic, 20], [ware.ses_comp_arg_shield_basic, 2], [ware.ses_comp_arg_propulsion_advanced, 10], [ware.ses_comp_arg_shield_advanced, 1], [ware.ses_salvaged_metal, 66]],
+            $wareids = ['engine_arg_m_allround_01_mk3', 'engine_arg_m_combat_01_mk3', 'engine_arg_m_travel_01_mk3', 'engine_arg_s_allround_01_mk3', 'engine_arg_s_combat_01_mk3', 'engine_arg_s_travel_01_mk3', 'shield_arg_s_standard_01_mk3', 'thruster_gen_m_allround_01_mk3', 'thruster_gen_m_combat_01_mk3', 'thruster_gen_s_allround_01_mk3', 'thruster_gen_s_combat_01_mk3']
+          ],
+          table[
+            $group = 'arg', $tier = 4, $lxl = true, $sortorder = 901,
+            $research = ware.research_ses_arg_lxl, $researchid = 'research_ses_arg_lxl', $pre = ware.research_ses_arg_lxl_pre,
+            $schematic = ware.ses_schem_arg_lxl, $nametext = 1167,
+            $teardowns = 8,
+            $components = [[ware.ses_comp_arg_propulsion_advanced, 10], [ware.ses_comp_arg_shield_advanced, 5], [ware.ses_comp_arg_turret_advanced, 15], [ware.ses_comp_arg_weapon_advanced, 1], [ware.ses_salvaged_metal, 124], [ware.ses_functional_core_fragment, 4]],
+            $wareids = ['engine_arg_l_allround_01_mk1', 'engine_arg_l_travel_01_mk1', 'engine_arg_xl_allround_01_mk1', 'engine_arg_xl_travel_01_mk1', 'shield_arg_l_standard_01_mk1', 'shield_arg_l_standard_01_mk2', 'shield_arg_m_standard_02_mk1', 'shield_arg_m_standard_02_mk2', 'shield_arg_xl_standard_01_mk1', 'thruster_gen_l_allround_01_mk1', 'thruster_gen_l_allround_01_mk2', 'thruster_gen_l_allround_01_mk3', 'thruster_gen_xl_allround_01_mk1', 'thruster_gen_xl_allround_01_mk2', 'thruster_gen_xl_allround_01_mk3', 'turret_arg_l_beam_01_mk1', 'turret_arg_l_dumbfire_01_mk1', 'turret_arg_l_guided_01_mk1', 'turret_arg_l_laser_01_mk1', 'turret_arg_l_mining_01_mk1', 'turret_arg_l_plasma_01_mk1', 'turret_arg_m_beam_02_mk1', 'turret_arg_m_dumbfire_02_mk1', 'turret_arg_m_flak_02_mk1', 'turret_arg_m_gatling_02_mk1', 'turret_arg_m_guided_02_mk1', 'turret_arg_m_laser_02_mk1', 'turret_arg_m_mining_02_mk1', 'turret_arg_m_plasma_02_mk1', 'turret_arg_m_shotgun_02_mk1', 'weapon_arg_l_destroyer_01_mk1'],
+            $wareinfo = [table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'XL', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'L', $grade = 1]]
           ],
           table[
             $group = 'bor', $tier = 1, $sortorder = 902,
             $research = ware.research_ses_bor_1, $researchid = 'research_ses_bor_1', $pre = ware.research_ses_bor_1_pre,
             $schematic = ware.ses_schem_bor_1, $nametext = 1111,
             $teardowns = 3,
-            $components = [[ware.ses_comp_bor_propulsion_basic, 2], [ware.ses_comp_bor_shield_basic, 2], [ware.ses_comp_bor_turret_basic, 4], [ware.ses_comp_bor_weapon_basic, 8], [ware.ses_salvaged_metal, 32]],
-            $wareids = ['engine_bor_m_allround_01_mk1', 'engine_bor_s_allround_01_mk1', 'shield_bor_m_standard_01_mk1', 'shield_bor_s_standard_01_mk1', 'turret_bor_m_arc_01_mk1', 'turret_bor_m_laser_01_mk1', 'turret_bor_m_mining_01_mk1', 'turret_bor_m_railgun_01_mk1', 'weapon_bor_m_flak_01_mk1', 'weapon_bor_m_laser_01_mk1', 'weapon_bor_m_mining_01_mk1', 'weapon_bor_m_railgun_01_mk1', 'weapon_bor_s_arc_01_mk1', 'weapon_bor_s_gatling_01_mk1', 'weapon_bor_s_laser_01_mk1', 'weapon_bor_s_mining_01_mk1']
+            $components = [[ware.ses_comp_bor_propulsion_basic, 6], [ware.ses_comp_bor_shield_basic, 2], [ware.ses_comp_bor_turret_basic, 4], [ware.ses_comp_bor_weapon_basic, 8], [ware.ses_salvaged_metal, 40]],
+            $wareids = ['engine_bor_m_allround_01_mk1', 'engine_bor_s_allround_01_mk1', 'shield_bor_m_standard_01_mk1', 'shield_bor_s_standard_01_mk1', 'thruster_gen_m_allround_01_mk1', 'thruster_gen_m_combat_01_mk1', 'thruster_gen_s_allround_01_mk1', 'thruster_gen_s_combat_01_mk1', 'turret_bor_m_arc_01_mk1', 'turret_bor_m_laser_01_mk1', 'turret_bor_m_mining_01_mk1', 'turret_bor_m_railgun_01_mk1', 'weapon_bor_m_flak_01_mk1', 'weapon_bor_m_laser_01_mk1', 'weapon_bor_m_mining_01_mk1', 'weapon_bor_m_railgun_01_mk1', 'weapon_bor_s_arc_01_mk1', 'weapon_bor_s_gatling_01_mk1', 'weapon_bor_s_laser_01_mk1', 'weapon_bor_s_mining_01_mk1']
           ],
           table[
             $group = 'bor', $tier = 2, $sortorder = 902,
             $research = ware.research_ses_bor_2, $researchid = 'research_ses_bor_2', $pre = ware.research_ses_bor_2_pre,
             $schematic = ware.ses_schem_bor_2, $nametext = 1112,
-            $teardowns = 3,
-            $components = [[ware.ses_comp_bor_propulsion_basic, 4], [ware.ses_comp_bor_shield_basic, 4], [ware.ses_salvaged_metal, 16]],
-            $wareids = ['engine_bor_m_allround_01_mk2', 'engine_bor_s_allround_01_mk2', 'shield_bor_m_standard_01_mk2', 'shield_bor_s_standard_01_mk2']
+            $teardowns = 5,
+            $components = [[ware.ses_comp_bor_propulsion_basic, 12], [ware.ses_comp_bor_shield_basic, 4], [ware.ses_salvaged_metal, 32]],
+            $wareids = ['engine_bor_m_allround_01_mk2', 'engine_bor_s_allround_01_mk2', 'shield_bor_m_standard_01_mk2', 'shield_bor_s_standard_01_mk2', 'thruster_gen_m_allround_01_mk2', 'thruster_gen_m_combat_01_mk2', 'thruster_gen_s_allround_01_mk2', 'thruster_gen_s_combat_01_mk2']
           ],
           table[
             $group = 'bor', $tier = 3, $sortorder = 902,
             $research = ware.research_ses_bor_3, $researchid = 'research_ses_bor_3', $pre = ware.research_ses_bor_3_pre,
             $schematic = ware.ses_schem_bor_3, $nametext = 1113,
-            $teardowns = 3,
-            $components = [[ware.ses_comp_bor_propulsion_basic, 4], [ware.ses_comp_bor_shield_basic, 4], [ware.ses_comp_bor_propulsion_advanced, 2], [ware.ses_comp_bor_shield_advanced, 2], [ware.ses_salvaged_metal, 24]],
-            $wareids = ['engine_bor_m_allround_01_mk3', 'engine_bor_s_allround_01_mk3', 'shield_bor_m_standard_01_mk3', 'shield_bor_s_standard_01_mk3']
+            $teardowns = 7,
+            $components = [[ware.ses_comp_bor_propulsion_basic, 12], [ware.ses_comp_bor_shield_basic, 4], [ware.ses_comp_bor_propulsion_advanced, 6], [ware.ses_comp_bor_shield_advanced, 2], [ware.ses_salvaged_metal, 48]],
+            $wareids = ['engine_bor_m_allround_01_mk3', 'engine_bor_s_allround_01_mk3', 'shield_bor_m_standard_01_mk3', 'shield_bor_s_standard_01_mk3', 'thruster_gen_m_allround_01_mk3', 'thruster_gen_m_combat_01_mk3', 'thruster_gen_s_allround_01_mk3', 'thruster_gen_s_combat_01_mk3']
+          ],
+          table[
+            $group = 'bor', $tier = 4, $lxl = true, $sortorder = 902,
+            $research = ware.research_ses_bor_lxl, $researchid = 'research_ses_bor_lxl', $pre = ware.research_ses_bor_lxl_pre,
+            $schematic = ware.ses_schem_bor_lxl, $nametext = 1168,
+            $teardowns = 8,
+            $components = [[ware.ses_comp_bor_propulsion_advanced, 8], [ware.ses_comp_bor_shield_advanced, 8], [ware.ses_comp_bor_turret_advanced, 10], [ware.ses_comp_bor_weapon_advanced, 1], [ware.ses_salvaged_metal, 108], [ware.ses_functional_core_fragment, 4]],
+            $wareids = ['engine_bor_l_travel_01_mk1', 'engine_bor_xl_travel_01_mk1', 'shield_bor_l_standard_01_mk1', 'shield_bor_l_standard_01_mk2', 'shield_bor_l_standard_01_mk3', 'shield_bor_m_standard_02_mk1', 'shield_bor_m_standard_02_mk2', 'shield_bor_m_standard_02_mk3', 'shield_bor_xl_standard_01_mk1', 'shield_bor_xl_standard_01_mk2', 'thruster_gen_l_allround_01_mk1', 'thruster_gen_l_allround_01_mk2', 'thruster_gen_l_allround_01_mk3', 'thruster_gen_xl_allround_01_mk1', 'thruster_gen_xl_allround_01_mk2', 'thruster_gen_xl_allround_01_mk3', 'turret_bor_l_disruptor_01_mk1', 'turret_bor_l_flak_01_mk1', 'turret_bor_l_laser_01_mk1', 'turret_bor_l_mining_01_mk1', 'turret_bor_m_arc_02_mk1', 'turret_bor_m_dumbfire_01_mk1', 'turret_bor_m_guided_01_mk1', 'turret_bor_m_laser_02_mk1', 'turret_bor_m_mining_02_mk1', 'turret_bor_m_railgun_02_mk1', 'weapon_bor_l_beam_01_mk1'],
+            $wareinfo = [table[$size = 'L', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'M', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'XL', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'L', $grade = 1]]
           ],
           table[
             $group = 'par', $tier = 1, $sortorder = 903,
             $research = ware.research_ses_par_1, $researchid = 'research_ses_par_1', $pre = ware.research_ses_par_1_pre,
             $schematic = ware.ses_schem_par_1, $nametext = 1121,
             $teardowns = 3,
-            $components = [[ware.ses_comp_par_propulsion_basic, 6], [ware.ses_comp_par_shield_basic, 2], [ware.ses_comp_par_turret_basic, 6], [ware.ses_comp_par_weapon_basic, 2], [ware.ses_salvaged_metal, 32]],
-            $wareids = ['engine_par_m_allround_01_mk1', 'engine_par_m_combat_01_mk1', 'engine_par_m_travel_01_mk1', 'engine_par_s_allround_01_mk1', 'engine_par_s_combat_01_mk1', 'engine_par_s_travel_01_mk1', 'shield_par_m_standard_01_mk1', 'shield_par_s_standard_01_mk1', 'turret_par_m_beam_01_mk1', 'turret_par_m_gatling_01_mk1', 'turret_par_m_laser_01_mk1', 'turret_par_m_mining_01_mk1', 'turret_par_m_plasma_01_mk1', 'turret_par_m_shotgun_01_mk1', 'weapon_par_m_railgun_01_mk1', 'weapon_par_s_railgun_01_mk1']
+            $components = [[ware.ses_comp_par_propulsion_basic, 10], [ware.ses_comp_par_shield_basic, 2], [ware.ses_comp_par_turret_basic, 6], [ware.ses_comp_par_weapon_basic, 2], [ware.ses_salvaged_metal, 40]],
+            $wareids = ['engine_par_m_allround_01_mk1', 'engine_par_m_combat_01_mk1', 'engine_par_m_travel_01_mk1', 'engine_par_s_allround_01_mk1', 'engine_par_s_combat_01_mk1', 'engine_par_s_travel_01_mk1', 'shield_par_m_standard_01_mk1', 'shield_par_s_standard_01_mk1', 'thruster_gen_m_allround_01_mk1', 'thruster_gen_m_combat_01_mk1', 'thruster_gen_s_allround_01_mk1', 'thruster_gen_s_combat_01_mk1', 'turret_par_m_beam_01_mk1', 'turret_par_m_gatling_01_mk1', 'turret_par_m_laser_01_mk1', 'turret_par_m_mining_01_mk1', 'turret_par_m_plasma_01_mk1', 'turret_par_m_shotgun_01_mk1', 'weapon_par_m_railgun_01_mk1', 'weapon_par_s_railgun_01_mk1']
           ],
           table[
             $group = 'par', $tier = 2, $sortorder = 903,
             $research = ware.research_ses_par_2, $researchid = 'research_ses_par_2', $pre = ware.research_ses_par_2_pre,
             $schematic = ware.ses_schem_par_2, $nametext = 1122,
             $teardowns = 5,
-            $components = [[ware.ses_comp_par_propulsion_basic, 12], [ware.ses_comp_par_shield_basic, 4], [ware.ses_comp_par_weapon_basic, 4], [ware.ses_salvaged_metal, 40]],
-            $wareids = ['engine_par_m_allround_01_mk2', 'engine_par_m_combat_01_mk2', 'engine_par_m_travel_01_mk2', 'engine_par_s_allround_01_mk2', 'engine_par_s_combat_01_mk2', 'engine_par_s_travel_01_mk2', 'shield_par_m_standard_01_mk2', 'shield_par_s_standard_01_mk2', 'weapon_par_m_railgun_01_mk2', 'weapon_par_s_railgun_01_mk2']
+            $components = [[ware.ses_comp_par_propulsion_basic, 20], [ware.ses_comp_par_shield_basic, 4], [ware.ses_comp_par_weapon_basic, 4], [ware.ses_salvaged_metal, 56]],
+            $wareids = ['engine_par_m_allround_01_mk2', 'engine_par_m_combat_01_mk2', 'engine_par_m_travel_01_mk2', 'engine_par_s_allround_01_mk2', 'engine_par_s_combat_01_mk2', 'engine_par_s_travel_01_mk2', 'shield_par_m_standard_01_mk2', 'shield_par_s_standard_01_mk2', 'thruster_gen_m_allround_01_mk2', 'thruster_gen_m_combat_01_mk2', 'thruster_gen_s_allround_01_mk2', 'thruster_gen_s_combat_01_mk2', 'weapon_par_m_railgun_01_mk2', 'weapon_par_s_railgun_01_mk2']
           ],
           table[
             $group = 'par', $tier = 3, $sortorder = 903,
             $research = ware.research_ses_par_3, $researchid = 'research_ses_par_3', $pre = ware.research_ses_par_3_pre,
             $schematic = ware.ses_schem_par_3, $nametext = 1123,
-            $teardowns = 6,
-            $components = [[ware.ses_comp_par_propulsion_basic, 12], [ware.ses_comp_par_shield_basic, 2], [ware.ses_comp_par_propulsion_advanced, 6], [ware.ses_comp_par_shield_advanced, 1], [ware.ses_salvaged_metal, 42]],
-            $wareids = ['engine_par_m_allround_01_mk3', 'engine_par_m_combat_01_mk3', 'engine_par_m_travel_01_mk3', 'engine_par_s_allround_01_mk3', 'engine_par_s_combat_01_mk3', 'engine_par_s_travel_01_mk3', 'shield_par_s_standard_01_mk3']
+            $teardowns = 8,
+            $components = [[ware.ses_comp_par_propulsion_basic, 20], [ware.ses_comp_par_shield_basic, 2], [ware.ses_comp_par_propulsion_advanced, 10], [ware.ses_comp_par_shield_advanced, 1], [ware.ses_salvaged_metal, 66]],
+            $wareids = ['engine_par_m_allround_01_mk3', 'engine_par_m_combat_01_mk3', 'engine_par_m_travel_01_mk3', 'engine_par_s_allround_01_mk3', 'engine_par_s_combat_01_mk3', 'engine_par_s_travel_01_mk3', 'shield_par_s_standard_01_mk3', 'thruster_gen_m_allround_01_mk3', 'thruster_gen_m_combat_01_mk3', 'thruster_gen_s_allround_01_mk3', 'thruster_gen_s_combat_01_mk3']
+          ],
+          table[
+            $group = 'par', $tier = 4, $lxl = true, $sortorder = 903,
+            $research = ware.research_ses_par_lxl, $researchid = 'research_ses_par_lxl', $pre = ware.research_ses_par_lxl_pre,
+            $schematic = ware.ses_schem_par_lxl, $nametext = 1169,
+            $teardowns = 8,
+            $components = [[ware.ses_comp_par_propulsion_advanced, 10], [ware.ses_comp_par_shield_advanced, 5], [ware.ses_comp_par_turret_advanced, 14], [ware.ses_comp_par_weapon_advanced, 2], [ware.ses_salvaged_metal, 124], [ware.ses_functional_core_fragment, 4]],
+            $wareids = ['engine_par_l_allround_01_mk1', 'engine_par_l_travel_01_mk1', 'engine_par_xl_allround_01_mk1', 'engine_par_xl_travel_01_mk1', 'shield_par_l_standard_01_mk1', 'shield_par_l_standard_01_mk2', 'shield_par_m_standard_02_mk1', 'shield_par_m_standard_02_mk2', 'shield_par_xl_standard_01_mk1', 'thruster_gen_l_allround_01_mk1', 'thruster_gen_l_allround_01_mk2', 'thruster_gen_l_allround_01_mk3', 'thruster_gen_xl_allround_01_mk1', 'thruster_gen_xl_allround_01_mk2', 'thruster_gen_xl_allround_01_mk3', 'turret_par_l_beam_01_mk1', 'turret_par_l_dumbfire_01_mk1', 'turret_par_l_guided_01_mk1', 'turret_par_l_laser_01_mk1', 'turret_par_l_mining_01_mk1', 'turret_par_l_plasma_01_mk1', 'turret_par_m_beam_02_mk1', 'turret_par_m_dumbfire_02_mk1', 'turret_par_m_gatling_02_mk1', 'turret_par_m_guided_02_mk1', 'turret_par_m_laser_02_mk1', 'turret_par_m_mining_02_mk1', 'turret_par_m_plasma_02_mk1', 'turret_par_m_shotgun_02_mk1', 'weapon_par_l_destroyer_01_mk1', 'weapon_par_l_expeditionary_01_mk1'],
+            $wareinfo = [table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'XL', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1]]
           ],
           table[
             $group = 'spl', $tier = 1, $sortorder = 904,
             $research = ware.research_ses_spl_1, $researchid = 'research_ses_spl_1', $pre = ware.research_ses_spl_1_pre,
             $schematic = ware.ses_schem_spl_1, $nametext = 1131,
             $teardowns = 3,
-            $components = [[ware.ses_comp_spl_propulsion_basic, 6], [ware.ses_comp_spl_shield_basic, 2], [ware.ses_comp_spl_turret_basic, 7], [ware.ses_comp_spl_weapon_basic, 8], [ware.ses_salvaged_metal, 46]],
-            $wareids = ['engine_spl_m_allround_01_mk1', 'engine_spl_m_combat_01_mk1', 'engine_spl_m_travel_01_mk1', 'engine_spl_s_allround_01_mk1', 'engine_spl_s_combat_01_mk1', 'engine_spl_s_travel_01_mk1', 'shield_spl_m_standard_01_mk1', 'shield_spl_s_standard_01_mk1', 'turret_spl_m_beam_01_mk1', 'turret_spl_m_flak_01_mk1', 'turret_spl_m_gatling_01_mk1', 'turret_spl_m_laser_01_mk1', 'turret_spl_m_mining_01_mk1', 'turret_spl_m_plasma_01_mk1', 'turret_spl_m_shotgun_01_mk1', 'weapon_spl_m_gatling_01_mk1', 'weapon_spl_m_railgun_01_mk1', 'weapon_spl_m_shotgun_01_mk1', 'weapon_spl_m_sticky_01_mk1', 'weapon_spl_s_gatling_01_mk1', 'weapon_spl_s_railgun_01_mk1', 'weapon_spl_s_shotgun_01_mk1', 'weapon_spl_s_sticky_01_mk1']
+            $components = [[ware.ses_comp_spl_propulsion_basic, 10], [ware.ses_comp_spl_shield_basic, 2], [ware.ses_comp_spl_turret_basic, 7], [ware.ses_comp_spl_weapon_basic, 8], [ware.ses_salvaged_metal, 54]],
+            $wareids = ['engine_spl_m_allround_01_mk1', 'engine_spl_m_combat_01_mk1', 'engine_spl_m_travel_01_mk1', 'engine_spl_s_allround_01_mk1', 'engine_spl_s_combat_01_mk1', 'engine_spl_s_travel_01_mk1', 'shield_spl_m_standard_01_mk1', 'shield_spl_s_standard_01_mk1', 'thruster_gen_m_allround_01_mk1', 'thruster_gen_m_combat_01_mk1', 'thruster_gen_s_allround_01_mk1', 'thruster_gen_s_combat_01_mk1', 'turret_spl_m_beam_01_mk1', 'turret_spl_m_flak_01_mk1', 'turret_spl_m_gatling_01_mk1', 'turret_spl_m_laser_01_mk1', 'turret_spl_m_mining_01_mk1', 'turret_spl_m_plasma_01_mk1', 'turret_spl_m_shotgun_01_mk1', 'weapon_spl_m_gatling_01_mk1', 'weapon_spl_m_railgun_01_mk1', 'weapon_spl_m_shotgun_01_mk1', 'weapon_spl_m_sticky_01_mk1', 'weapon_spl_s_gatling_01_mk1', 'weapon_spl_s_railgun_01_mk1', 'weapon_spl_s_shotgun_01_mk1', 'weapon_spl_s_sticky_01_mk1']
           ],
           table[
             $group = 'spl', $tier = 2, $sortorder = 904,
             $research = ware.research_ses_spl_2, $researchid = 'research_ses_spl_2', $pre = ware.research_ses_spl_2_pre,
             $schematic = ware.ses_schem_spl_2, $nametext = 1132,
             $teardowns = 5,
-            $components = [[ware.ses_comp_spl_propulsion_basic, 12], [ware.ses_comp_spl_shield_basic, 4], [ware.ses_comp_spl_weapon_basic, 16], [ware.ses_salvaged_metal, 64]],
-            $wareids = ['engine_spl_m_allround_01_mk2', 'engine_spl_m_combat_01_mk2', 'engine_spl_m_travel_01_mk2', 'engine_spl_s_allround_01_mk2', 'engine_spl_s_combat_01_mk2', 'engine_spl_s_travel_01_mk2', 'shield_spl_m_standard_01_mk2', 'shield_spl_s_standard_01_mk2', 'weapon_spl_m_gatling_01_mk2', 'weapon_spl_m_railgun_01_mk2', 'weapon_spl_m_shotgun_01_mk2', 'weapon_spl_m_sticky_01_mk2', 'weapon_spl_s_gatling_01_mk2', 'weapon_spl_s_railgun_01_mk2', 'weapon_spl_s_shotgun_01_mk2', 'weapon_spl_s_sticky_01_mk2']
+            $components = [[ware.ses_comp_spl_propulsion_basic, 20], [ware.ses_comp_spl_shield_basic, 4], [ware.ses_comp_spl_weapon_basic, 16], [ware.ses_salvaged_metal, 80]],
+            $wareids = ['engine_spl_m_allround_01_mk2', 'engine_spl_m_combat_01_mk2', 'engine_spl_m_travel_01_mk2', 'engine_spl_s_allround_01_mk2', 'engine_spl_s_combat_01_mk2', 'engine_spl_s_travel_01_mk2', 'shield_spl_m_standard_01_mk2', 'shield_spl_s_standard_01_mk2', 'thruster_gen_m_allround_01_mk2', 'thruster_gen_m_combat_01_mk2', 'thruster_gen_s_allround_01_mk2', 'thruster_gen_s_combat_01_mk2', 'weapon_spl_m_gatling_01_mk2', 'weapon_spl_m_railgun_01_mk2', 'weapon_spl_m_shotgun_01_mk2', 'weapon_spl_m_sticky_01_mk2', 'weapon_spl_s_gatling_01_mk2', 'weapon_spl_s_railgun_01_mk2', 'weapon_spl_s_shotgun_01_mk2', 'weapon_spl_s_sticky_01_mk2']
           ],
           table[
             $group = 'spl', $tier = 3, $sortorder = 904,
             $research = ware.research_ses_spl_3, $researchid = 'research_ses_spl_3', $pre = ware.research_ses_spl_3_pre,
             $schematic = ware.ses_schem_spl_3, $nametext = 1133,
             $teardowns = 8,
-            $components = [[ware.ses_comp_spl_propulsion_basic, 16], [ware.ses_comp_spl_shield_basic, 2], [ware.ses_comp_spl_propulsion_advanced, 8], [ware.ses_comp_spl_shield_advanced, 1], [ware.ses_salvaged_metal, 54]],
-            $wareids = ['engine_spl_m_allround_01_mk3', 'engine_spl_m_combat_01_mk3', 'engine_spl_m_combat_01_mk4', 'engine_spl_m_travel_01_mk3', 'engine_spl_s_allround_01_mk3', 'engine_spl_s_combat_01_mk3', 'engine_spl_s_combat_01_mk4', 'engine_spl_s_travel_01_mk3', 'shield_spl_s_standard_01_mk3']
+            $components = [[ware.ses_comp_spl_propulsion_basic, 24], [ware.ses_comp_spl_shield_basic, 2], [ware.ses_comp_spl_propulsion_advanced, 12], [ware.ses_comp_spl_shield_advanced, 1], [ware.ses_salvaged_metal, 78]],
+            $wareids = ['engine_spl_m_allround_01_mk3', 'engine_spl_m_combat_01_mk3', 'engine_spl_m_combat_01_mk4', 'engine_spl_m_travel_01_mk3', 'engine_spl_s_allround_01_mk3', 'engine_spl_s_combat_01_mk3', 'engine_spl_s_combat_01_mk4', 'engine_spl_s_travel_01_mk3', 'shield_spl_s_standard_01_mk3', 'thruster_gen_m_allround_01_mk3', 'thruster_gen_m_combat_01_mk3', 'thruster_gen_s_allround_01_mk3', 'thruster_gen_s_combat_01_mk3']
+          ],
+          table[
+            $group = 'spl', $tier = 4, $lxl = true, $sortorder = 904,
+            $research = ware.research_ses_spl_lxl, $researchid = 'research_ses_spl_lxl', $pre = ware.research_ses_spl_lxl_pre,
+            $schematic = ware.ses_schem_spl_lxl, $nametext = 1170,
+            $teardowns = 8,
+            $components = [[ware.ses_comp_spl_propulsion_advanced, 10], [ware.ses_comp_spl_shield_advanced, 5], [ware.ses_comp_spl_turret_advanced, 15], [ware.ses_comp_spl_weapon_advanced, 1], [ware.ses_salvaged_metal, 124], [ware.ses_functional_core_fragment, 4]],
+            $wareids = ['engine_spl_l_allround_01_mk1', 'engine_spl_l_travel_01_mk1', 'engine_spl_xl_allround_01_mk1', 'engine_spl_xl_travel_01_mk1', 'shield_spl_l_standard_01_mk1', 'shield_spl_l_standard_01_mk2', 'shield_spl_m_standard_02_mk1', 'shield_spl_m_standard_02_mk2', 'shield_spl_xl_standard_01_mk1', 'thruster_gen_l_allround_01_mk1', 'thruster_gen_l_allround_01_mk2', 'thruster_gen_l_allround_01_mk3', 'thruster_gen_xl_allround_01_mk1', 'thruster_gen_xl_allround_01_mk2', 'thruster_gen_xl_allround_01_mk3', 'turret_spl_l_beam_01_mk1', 'turret_spl_l_dumbfire_01_mk1', 'turret_spl_l_guided_01_mk1', 'turret_spl_l_laser_01_mk1', 'turret_spl_l_mining_01_mk1', 'turret_spl_l_plasma_01_mk1', 'turret_spl_m_beam_02_mk1', 'turret_spl_m_dumbfire_02_mk1', 'turret_spl_m_flak_02_mk1', 'turret_spl_m_gatling_02_mk1', 'turret_spl_m_guided_02_mk1', 'turret_spl_m_laser_02_mk1', 'turret_spl_m_mining_02_mk1', 'turret_spl_m_plasma_02_mk1', 'turret_spl_m_shotgun_02_mk1', 'weapon_spl_l_destroyer_01_mk1'],
+            $wareinfo = [table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'XL', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'L', $grade = 1]]
           ],
           table[
             $group = 'tel', $tier = 1, $sortorder = 905,
             $research = ware.research_ses_tel_1, $researchid = 'research_ses_tel_1', $pre = ware.research_ses_tel_1_pre,
             $schematic = ware.ses_schem_tel_1, $nametext = 1141,
             $teardowns = 3,
-            $components = [[ware.ses_comp_tel_propulsion_basic, 6], [ware.ses_comp_tel_shield_basic, 2], [ware.ses_comp_tel_turret_basic, 6], [ware.ses_comp_tel_weapon_basic, 2], [ware.ses_salvaged_metal, 32]],
-            $wareids = ['engine_tel_m_allround_01_mk1', 'engine_tel_m_combat_01_mk1', 'engine_tel_m_travel_01_mk1', 'engine_tel_s_allround_01_mk1', 'engine_tel_s_combat_01_mk1', 'engine_tel_s_travel_01_mk1', 'shield_tel_m_standard_01_mk1', 'shield_tel_s_standard_01_mk1', 'turret_tel_m_beam_01_mk1', 'turret_tel_m_gatling_01_mk1', 'turret_tel_m_laser_01_mk1', 'turret_tel_m_mining_01_mk1', 'turret_tel_m_plasma_01_mk1', 'turret_tel_m_shotgun_01_mk1', 'weapon_tel_m_charge_01_mk1', 'weapon_tel_s_charge_01_mk1']
+            $components = [[ware.ses_comp_tel_propulsion_basic, 10], [ware.ses_comp_tel_shield_basic, 2], [ware.ses_comp_tel_turret_basic, 6], [ware.ses_comp_tel_weapon_basic, 2], [ware.ses_salvaged_metal, 40]],
+            $wareids = ['engine_tel_m_allround_01_mk1', 'engine_tel_m_combat_01_mk1', 'engine_tel_m_travel_01_mk1', 'engine_tel_s_allround_01_mk1', 'engine_tel_s_combat_01_mk1', 'engine_tel_s_travel_01_mk1', 'shield_tel_m_standard_01_mk1', 'shield_tel_s_standard_01_mk1', 'thruster_gen_m_allround_01_mk1', 'thruster_gen_m_combat_01_mk1', 'thruster_gen_s_allround_01_mk1', 'thruster_gen_s_combat_01_mk1', 'turret_tel_m_beam_01_mk1', 'turret_tel_m_gatling_01_mk1', 'turret_tel_m_laser_01_mk1', 'turret_tel_m_mining_01_mk1', 'turret_tel_m_plasma_01_mk1', 'turret_tel_m_shotgun_01_mk1', 'weapon_tel_m_charge_01_mk1', 'weapon_tel_s_charge_01_mk1']
           ],
           table[
             $group = 'tel', $tier = 2, $sortorder = 905,
             $research = ware.research_ses_tel_2, $researchid = 'research_ses_tel_2', $pre = ware.research_ses_tel_2_pre,
             $schematic = ware.ses_schem_tel_2, $nametext = 1142,
             $teardowns = 5,
-            $components = [[ware.ses_comp_tel_propulsion_basic, 12], [ware.ses_comp_tel_shield_basic, 4], [ware.ses_comp_tel_weapon_basic, 4], [ware.ses_salvaged_metal, 40]],
-            $wareids = ['engine_tel_m_allround_01_mk2', 'engine_tel_m_combat_01_mk2', 'engine_tel_m_travel_01_mk2', 'engine_tel_s_allround_01_mk2', 'engine_tel_s_combat_01_mk2', 'engine_tel_s_travel_01_mk2', 'shield_tel_m_standard_01_mk2', 'shield_tel_s_standard_01_mk2', 'weapon_tel_m_charge_01_mk2', 'weapon_tel_s_charge_01_mk2']
+            $components = [[ware.ses_comp_tel_propulsion_basic, 20], [ware.ses_comp_tel_shield_basic, 4], [ware.ses_comp_tel_weapon_basic, 4], [ware.ses_salvaged_metal, 56]],
+            $wareids = ['engine_tel_m_allround_01_mk2', 'engine_tel_m_combat_01_mk2', 'engine_tel_m_travel_01_mk2', 'engine_tel_s_allround_01_mk2', 'engine_tel_s_combat_01_mk2', 'engine_tel_s_travel_01_mk2', 'shield_tel_m_standard_01_mk2', 'shield_tel_s_standard_01_mk2', 'thruster_gen_m_allround_01_mk2', 'thruster_gen_m_combat_01_mk2', 'thruster_gen_s_allround_01_mk2', 'thruster_gen_s_combat_01_mk2', 'weapon_tel_m_charge_01_mk2', 'weapon_tel_s_charge_01_mk2']
           ],
           table[
             $group = 'tel', $tier = 3, $sortorder = 905,
             $research = ware.research_ses_tel_3, $researchid = 'research_ses_tel_3', $pre = ware.research_ses_tel_3_pre,
             $schematic = ware.ses_schem_tel_3, $nametext = 1143,
-            $teardowns = 6,
-            $components = [[ware.ses_comp_tel_propulsion_basic, 12], [ware.ses_comp_tel_shield_basic, 2], [ware.ses_comp_tel_propulsion_advanced, 6], [ware.ses_comp_tel_shield_advanced, 1], [ware.ses_salvaged_metal, 42]],
-            $wareids = ['engine_tel_m_allround_01_mk3', 'engine_tel_m_combat_01_mk3', 'engine_tel_m_travel_01_mk3', 'engine_tel_s_allround_01_mk3', 'engine_tel_s_combat_01_mk3', 'engine_tel_s_travel_01_mk3', 'shield_tel_s_standard_01_mk3']
+            $teardowns = 8,
+            $components = [[ware.ses_comp_tel_propulsion_basic, 20], [ware.ses_comp_tel_shield_basic, 2], [ware.ses_comp_tel_propulsion_advanced, 10], [ware.ses_comp_tel_shield_advanced, 1], [ware.ses_salvaged_metal, 66]],
+            $wareids = ['engine_tel_m_allround_01_mk3', 'engine_tel_m_combat_01_mk3', 'engine_tel_m_travel_01_mk3', 'engine_tel_s_allround_01_mk3', 'engine_tel_s_combat_01_mk3', 'engine_tel_s_travel_01_mk3', 'shield_tel_s_standard_01_mk3', 'thruster_gen_m_allround_01_mk3', 'thruster_gen_m_combat_01_mk3', 'thruster_gen_s_allround_01_mk3', 'thruster_gen_s_combat_01_mk3']
+          ],
+          table[
+            $group = 'tel', $tier = 4, $lxl = true, $sortorder = 905,
+            $research = ware.research_ses_tel_lxl, $researchid = 'research_ses_tel_lxl', $pre = ware.research_ses_tel_lxl_pre,
+            $schematic = ware.ses_schem_tel_lxl, $nametext = 1171,
+            $teardowns = 8,
+            $components = [[ware.ses_comp_tel_propulsion_advanced, 10], [ware.ses_comp_tel_shield_advanced, 5], [ware.ses_comp_tel_turret_advanced, 14], [ware.ses_comp_tel_weapon_advanced, 1], [ware.ses_salvaged_metal, 120], [ware.ses_functional_core_fragment, 4]],
+            $wareids = ['engine_tel_l_allround_01_mk1', 'engine_tel_l_travel_01_mk1', 'engine_tel_xl_allround_01_mk1', 'engine_tel_xl_travel_01_mk1', 'shield_tel_l_standard_01_mk1', 'shield_tel_l_standard_01_mk2', 'shield_tel_m_standard_02_mk1', 'shield_tel_m_standard_02_mk2', 'shield_tel_xl_standard_01_mk1', 'thruster_gen_l_allround_01_mk1', 'thruster_gen_l_allround_01_mk2', 'thruster_gen_l_allround_01_mk3', 'thruster_gen_xl_allround_01_mk1', 'thruster_gen_xl_allround_01_mk2', 'thruster_gen_xl_allround_01_mk3', 'turret_tel_l_beam_01_mk1', 'turret_tel_l_dumbfire_01_mk1', 'turret_tel_l_guided_01_mk1', 'turret_tel_l_laser_01_mk1', 'turret_tel_l_mining_01_mk1', 'turret_tel_l_plasma_01_mk1', 'turret_tel_m_beam_02_mk1', 'turret_tel_m_dumbfire_02_mk1', 'turret_tel_m_gatling_02_mk1', 'turret_tel_m_guided_02_mk1', 'turret_tel_m_laser_02_mk1', 'turret_tel_m_mining_02_mk1', 'turret_tel_m_plasma_02_mk1', 'turret_tel_m_shotgun_02_mk1', 'weapon_tel_l_destroyer_01_mk1'],
+            $wareinfo = [table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'XL', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'L', $grade = 1]]
           ],
           table[
             $group = 'ter', $tier = 1, $sortorder = 906,
             $research = ware.research_ses_ter_1, $researchid = 'research_ses_ter_1', $pre = ware.research_ses_ter_1_pre,
             $schematic = ware.ses_schem_ter_1, $nametext = 1151,
             $teardowns = 3,
-            $components = [[ware.ses_comp_ter_propulsion_basic, 9], [ware.ses_comp_ter_shield_basic, 3], [ware.ses_comp_ter_turret_basic, 6], [ware.ses_comp_ter_weapon_basic, 9], [ware.ses_salvaged_metal, 54]],
-            $wareids = ['engine_ter_m_allround_01_mk1', 'engine_ter_m_combat_01_mk1', 'engine_ter_m_travel_01_mk1', 'engine_ter_s_allround_01_mk1', 'engine_ter_s_combat_01_mk1', 'engine_ter_s_travel_01_mk1', 'shield_ter_m_standard_01_mk1', 'shield_ter_s_standard_01_mk1', 'turret_ter_m_beam_01_mk1', 'turret_ter_m_gatling_01_mk1', 'turret_ter_m_laser_01_mk1', 'turret_ter_m_mining_01_mk1', 'weapon_ter_m_beam_01_mk1', 'weapon_ter_m_gatling_01_mk1', 'weapon_ter_m_laser_01_mk1', 'weapon_ter_s_beam_01_mk1', 'weapon_ter_s_gatling_01_mk1', 'weapon_ter_s_laser_01_mk1']
+            $components = [[ware.ses_comp_ter_propulsion_basic, 15], [ware.ses_comp_ter_shield_basic, 3], [ware.ses_comp_ter_turret_basic, 6], [ware.ses_comp_ter_weapon_basic, 9], [ware.ses_salvaged_metal, 66]],
+            $wareids = ['engine_ter_m_allround_01_mk1', 'engine_ter_m_combat_01_mk1', 'engine_ter_m_travel_01_mk1', 'engine_ter_s_allround_01_mk1', 'engine_ter_s_combat_01_mk1', 'engine_ter_s_travel_01_mk1', 'shield_ter_m_standard_01_mk1', 'shield_ter_s_standard_01_mk1', 'thruster_gen_m_allround_01_mk1', 'thruster_gen_m_combat_01_mk1', 'thruster_gen_s_allround_01_mk1', 'thruster_gen_s_combat_01_mk1', 'turret_ter_m_beam_01_mk1', 'turret_ter_m_gatling_01_mk1', 'turret_ter_m_laser_01_mk1', 'turret_ter_m_mining_01_mk1', 'weapon_ter_m_beam_01_mk1', 'weapon_ter_m_gatling_01_mk1', 'weapon_ter_m_laser_01_mk1', 'weapon_ter_s_beam_01_mk1', 'weapon_ter_s_gatling_01_mk1', 'weapon_ter_s_laser_01_mk1']
           ],
           table[
             $group = 'ter', $tier = 2, $sortorder = 906,
             $research = ware.research_ses_ter_2, $researchid = 'research_ses_ter_2', $pre = ware.research_ses_ter_2_pre,
             $schematic = ware.ses_schem_ter_2, $nametext = 1152,
             $teardowns = 5,
-            $components = [[ware.ses_comp_ter_propulsion_basic, 18], [ware.ses_comp_ter_shield_basic, 6], [ware.ses_comp_ter_weapon_basic, 18], [ware.ses_salvaged_metal, 84]],
-            $wareids = ['engine_ter_m_allround_01_mk2', 'engine_ter_m_combat_01_mk2', 'engine_ter_m_travel_01_mk2', 'engine_ter_s_allround_01_mk2', 'engine_ter_s_combat_01_mk2', 'engine_ter_s_travel_01_mk2', 'shield_ter_m_standard_01_mk2', 'shield_ter_s_standard_01_mk2', 'weapon_ter_m_beam_01_mk2', 'weapon_ter_m_gatling_01_mk2', 'weapon_ter_m_laser_01_mk2', 'weapon_ter_s_beam_01_mk2', 'weapon_ter_s_gatling_01_mk2', 'weapon_ter_s_laser_01_mk2']
+            $components = [[ware.ses_comp_ter_propulsion_basic, 30], [ware.ses_comp_ter_shield_basic, 6], [ware.ses_comp_ter_weapon_basic, 18], [ware.ses_salvaged_metal, 108]],
+            $wareids = ['engine_ter_m_allround_01_mk2', 'engine_ter_m_combat_01_mk2', 'engine_ter_m_travel_01_mk2', 'engine_ter_s_allround_01_mk2', 'engine_ter_s_combat_01_mk2', 'engine_ter_s_travel_01_mk2', 'shield_ter_m_standard_01_mk2', 'shield_ter_s_standard_01_mk2', 'thruster_gen_m_allround_01_mk2', 'thruster_gen_m_combat_01_mk2', 'thruster_gen_s_allround_01_mk2', 'thruster_gen_s_combat_01_mk2', 'weapon_ter_m_beam_01_mk2', 'weapon_ter_m_gatling_01_mk2', 'weapon_ter_m_laser_01_mk2', 'weapon_ter_s_beam_01_mk2', 'weapon_ter_s_gatling_01_mk2', 'weapon_ter_s_laser_01_mk2']
           ],
           table[
             $group = 'ter', $tier = 3, $sortorder = 906,
             $research = ware.research_ses_ter_3, $researchid = 'research_ses_ter_3', $pre = ware.research_ses_ter_3_pre,
             $schematic = ware.ses_schem_ter_3, $nametext = 1153,
-            $teardowns = 7,
-            $components = [[ware.ses_comp_ter_propulsion_basic, 18], [ware.ses_comp_ter_shield_basic, 6], [ware.ses_comp_ter_propulsion_advanced, 9], [ware.ses_comp_ter_shield_advanced, 3], [ware.ses_salvaged_metal, 72]],
-            $wareids = ['engine_ter_m_allround_01_mk3', 'engine_ter_m_combat_01_mk3', 'engine_ter_m_travel_01_mk3', 'engine_ter_s_allround_01_mk3', 'engine_ter_s_combat_01_mk3', 'engine_ter_s_travel_01_mk3', 'shield_ter_m_standard_01_mk3', 'shield_ter_s_standard_01_mk3']
+            $teardowns = 8,
+            $components = [[ware.ses_comp_ter_propulsion_basic, 30], [ware.ses_comp_ter_shield_basic, 6], [ware.ses_comp_ter_propulsion_advanced, 15], [ware.ses_comp_ter_shield_advanced, 3], [ware.ses_salvaged_metal, 108]],
+            $wareids = ['engine_ter_m_allround_01_mk3', 'engine_ter_m_combat_01_mk3', 'engine_ter_m_travel_01_mk3', 'engine_ter_s_allround_01_mk3', 'engine_ter_s_combat_01_mk3', 'engine_ter_s_travel_01_mk3', 'shield_ter_m_standard_01_mk3', 'shield_ter_s_standard_01_mk3', 'thruster_gen_m_allround_01_mk3', 'thruster_gen_m_combat_01_mk3', 'thruster_gen_s_allround_01_mk3', 'thruster_gen_s_combat_01_mk3']
+          ],
+          table[
+            $group = 'ter', $tier = 4, $lxl = true, $sortorder = 906,
+            $research = ware.research_ses_ter_lxl, $researchid = 'research_ses_ter_lxl', $pre = ware.research_ses_ter_lxl_pre,
+            $schematic = ware.ses_schem_ter_lxl, $nametext = 1172,
+            $teardowns = 8,
+            $components = [[ware.ses_comp_ter_propulsion_advanced, 17], [ware.ses_comp_ter_shield_advanced, 21], [ware.ses_comp_ter_turret_advanced, 20], [ware.ses_comp_ter_weapon_advanced, 5], [ware.ses_salvaged_metal, 246], [ware.ses_functional_core_fragment, 6]],
+            $wareids = ['engine_ter_l_allround_01_mk1', 'engine_ter_l_allround_02_mk1', 'engine_ter_l_travel_01_mk1', 'engine_ter_xl_allround_01_mk1', 'engine_ter_xl_travel_01_mk1', 'shield_ter_l_standard_01_mk1', 'shield_ter_l_standard_01_mk2', 'shield_ter_l_standard_01_mk3', 'shield_ter_l_standard_02_mk1', 'shield_ter_l_standard_02_mk2', 'shield_ter_l_standard_02_mk3', 'shield_ter_m_standard_02_mk1', 'shield_ter_m_standard_02_mk2', 'shield_ter_m_standard_02_mk3', 'shield_ter_m_standard_04_mk1', 'shield_ter_m_standard_04_mk2', 'shield_ter_m_standard_04_mk3', 'shield_ter_xl_standard_01_mk1', 'shield_ter_xl_standard_01_mk2', 'thruster_gen_l_allround_01_mk1', 'thruster_gen_l_allround_01_mk2', 'thruster_gen_l_allround_01_mk3', 'thruster_gen_xl_allround_01_mk1', 'thruster_gen_xl_allround_01_mk2', 'thruster_gen_xl_allround_01_mk3', 'turret_ter_l_beam_01_mk1', 'turret_ter_l_dumbfire_01_mk1', 'turret_ter_l_gatling_01_mk1', 'turret_ter_l_guided_01_mk1', 'turret_ter_l_laser_01_mk1', 'turret_ter_l_mining_01_mk1', 'turret_ter_m_beam_02_mk1', 'turret_ter_m_dumbfire_02_mk1', 'turret_ter_m_gatling_02_mk1', 'turret_ter_m_guided_02_mk1', 'turret_ter_m_laser_02_mk1', 'turret_ter_m_laser_04_mk1', 'turret_ter_m_mining_02_mk1', 'weapon_atf_xl_battleship_01_mk1', 'weapon_ter_l_destroyer_01_mk1', 'weapon_ter_l_flagship_01_mk1'],
+            $wareinfo = [table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'M', $grade = 3], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 2], table[$size = 'M', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 2], table[$size = 'L', $grade = 3], table[$size = 'XL', $grade = 1], table[$size = 'XL', $grade = 2], table[$size = 'XL', $grade = 3], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'M', $grade = 1], table[$size = 'XL', $grade = 1], table[$size = 'L', $grade = 1], table[$size = 'L', $grade = 1]]
           ],
           table[
             $group = 'com', $tier = 1, $sortorder = 907,

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <!-- A small chance of Avarice catalysts from destroyed crewed ships, on top of
+       the Black Market (Marek 2026-11-04). One beam or bonding, evenly. Mass
+       traffic, Xenon and Kha'ak lists are left alone. -->
+  <add sel="/droplists/wares[@id='basket_khaakalloy_01']" pos="after">
+    <wares id="ses_basket_catalysts_small" selection="random">
+      <select weight="50">
+        <ware ware="ses_avarice_beam_catalyst" amount="1"/>
+      </select>
+      <select weight="50">
+        <ware ware="ses_avarice_bonding_catalyst" amount="1"/>
+      </select>
+    </wares>
+    <wares id="ses_basket_catalysts_medium" selection="random">
+      <select weight="50">
+        <ware ware="ses_avarice_beam_catalyst" min="1" max="2"/>
+      </select>
+      <select weight="50">
+        <ware ware="ses_avarice_bonding_catalyst" min="1" max="2"/>
+      </select>
+    </wares>
+    <wares id="ses_basket_catalysts_large" selection="random">
+      <select weight="50">
+        <ware ware="ses_avarice_beam_catalyst" min="2" max="4"/>
+      </select>
+      <select weight="50">
+        <ware ware="ses_avarice_bonding_catalyst" min="2" max="4"/>
+      </select>
+    </wares>
+  </add>
+
+  <add sel="/droplists/droplist[@id='ship_small_military']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="2">
+      <collectable>
+        <wares ref="ses_basket_catalysts_small"/>
+      </collectable>
+    </drop>
+  </add>
+  <add sel="/droplists/droplist[@id='ship_small_civilian']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="2">
+      <collectable>
+        <wares ref="ses_basket_catalysts_small"/>
+      </collectable>
+    </drop>
+  </add>
+  <!-- Pirates are the likeliest to carry contraband. -->
+  <add sel="/droplists/droplist[@id='ship_small_pirate']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="5">
+      <collectable>
+        <wares ref="ses_basket_catalysts_small"/>
+      </collectable>
+    </drop>
+  </add>
+  <add sel="/droplists/droplist[@id='ship_medium_civilian']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="4">
+      <collectable>
+        <wares ref="ses_basket_catalysts_medium"/>
+      </collectable>
+    </drop>
+  </add>
+  <add sel="/droplists/droplist[@id='ship_medium_luxury']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="4">
+      <collectable>
+        <wares ref="ses_basket_catalysts_medium"/>
+      </collectable>
+    </drop>
+  </add>
+  <add sel="/droplists/droplist[@id='ship_large_civilian']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="8">
+      <collectable>
+        <wares ref="ses_basket_catalysts_large"/>
+      </collectable>
+    </drop>
+  </add>
+  <add sel="/droplists/droplist[@id='ship_large_military']">
+    <drop macro="sm_gen_wares_rare_01_macro" chance="8">
+      <collectable>
+        <wares ref="ses_basket_catalysts_large"/>
+      </collectable>
+    </drop>
+  </add>
+</diff>

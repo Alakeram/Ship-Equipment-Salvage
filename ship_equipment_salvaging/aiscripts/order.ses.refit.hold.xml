@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="order.ses.refit.hold" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd" priority="3" version="1">
+  <!-- SES refit, salvage and weld jobs: keeps the target ship in place for its job, as vanilla's
+       Equip order does at a shipyard. md/ses_lxl_outfit.xml replaces the ship's
+       orders with this one when the refit is ordered. Cancelling it before the
+       work starts also cancels the job (md/ses_remote_service.xml). When the work
+       starts, order.ses.remote.service sets it critical: it can't be cancelled and
+       the ship doesn't flee, until the job ends. It ends by itself once the job
+       is gone or its order no longer exists, so a ship can't stay frozen. -->
+  <order id="SESRefitHold" name="{1171361,1299}" description="{1171361,1300}" category="internal" allowinloop="false">
+    <params>
+      <param name="jobid" default="null" type="internal" comment="SES remote service job id"/>
+      <param name="debugchance" type="bool" default="0" advanced="true" text="{1041,10086}" comment="Print debug output">
+        <input_param name="truevalue" value="100"/>
+      </param>
+    </params>
+    <requires>
+      <match class="class.spacesuit" negate="true"/>
+    </requires>
+  </order>
+  <interrupts>
+    <!-- interrupt.attacked skips a critical order, so the ship can only flee
+         before the work has started. -->
+    <handler ref="AttackHandler"/>
+    <handler ref="MissileLockHandler"/>
+    <handler ref="ScannedHandler"/>
+    <handler ref="InspectedHandler"/>
+  </interrupts>
+  <init>
+    <set_command command="command.wait"/>
+  </init>
+  <attention min="unknown">
+    <actions>
+      <stop_moving object="this.assignedcontrolled"/>
+      <set_value name="$live" exact="true"/>
+      <do_while value="$live">
+        <wait exact="1s"/>
+        <set_value name="$job" exact="if $jobid then @global.$SES_Remote_Jobs.{$jobid} else null"/>
+        <set_value name="$live" exact="false"/>
+        <do_if value="$job and @$job.$ship.isoperational">
+          <do_all exact="$job.$ship.orders.count" counter="$i">
+            <do_if value="$job.$ship.orders.{$i}.id == 'SESRemoteService' and @$job.$ship.orders.{$i}.$jobid == $jobid">
+              <set_value name="$live" exact="true"/>
+              <break/>
+            </do_if>
+          </do_all>
+        </do_if>
+      </do_while>
+      <!-- Its drone ship was lost or its queued order removed: nothing will run the job. -->
+      <do_if value="$job and $job.$state != 'applying'">
+        <remove_value name="global.$SES_Remote_Jobs.{$jobid}"/>
+      </do_if>
+      <debug_text text="'[SES][REMOTE] %s released from refit hold (job %s).'.[this.assignedcontrolled, $jobid]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
+    </actions>
+  </attention>
+  <on_abort>
+    <do_if value="$jobid">
+      <signal_objects object="player.galaxy" param="'SES_Remote_Service'" param2="table[$id = $jobid, $event = 'target_released']"/>
+    </do_if>
+  </on_abort>
+</aiscript>

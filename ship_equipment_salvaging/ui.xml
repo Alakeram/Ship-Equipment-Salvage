@@ -3,6 +3,7 @@
   <environment type="menus">
     <file name="ui/menu_ses_black_market_userquestion_uix.lua" />
     <file name="ui/menu_ses_m5_native_planners_uix.lua" />
+    <file name="ui/menu_ses_lxl_outfit_uix.lua" />
     <file name="ui/menu_ses_tool_mode.lua" />
     <file name="ui/menu_ses_salvage_inventory.lua" />
     <file name="ui/menu_ses_turret_salvage_uix.lua" />

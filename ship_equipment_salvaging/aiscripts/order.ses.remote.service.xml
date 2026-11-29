@@ -40,7 +40,11 @@
         <resume label="finish"/>
       </do_if>
       <set_value name="$tool" exact="if $job.$mode == 'weld' then ware.ses_equipment_welder else ware.ses_equipment_salvager"/>
+      <set_value name="$moveto" exact="$target"/>
+      <set_value name="$near" exact="if $job.$mode == 'lxlweld' then [1800m, this.assignedcontrolled.size + $target.size + 500m].max else 1km"/>
       <set_value name="$approaches" exact="0"/>
+      <set_value name="$worked" exact="false"/>
+      <set_value name="$dronenet" exact="null"/>
 
       <label name="check"/>
       <!-- Early, quiet checks; MD repeats them before any change. -->
@@ -53,18 +57,26 @@
       </do_if>
 
       <label name="approach"/>
-      <do_if value="this.assignedcontrolled.sector != $target.sector or this.assignedcontrolled.bboxdistanceto.{$target} gt 1km">
+      <!-- A docked refit target: fly to what it is docked at. A move to the docked
+           ship itself never finished (the drone ship kept circling). -->
+      <set_value name="$moveto" exact="if $job.$mode == 'lxlweld' and @$target.dock.container.exists then $target.dock.container else $target"/>
+      <!-- Drone refit: the approach ends at a safe position that clears both
+           hulls, so the reach grows with the ships. Out of sector they do not move
+           again once there, so a fixed value could never be met by large ships.
+           MD's apply check allows 200 m more. -->
+      <set_value name="$near" exact="if $job.$mode == 'lxlweld' then [1800m, this.assignedcontrolled.size + $moveto.size + 500m].max else 1km"/>
+      <do_if value="this.assignedcontrolled.sector != $target.sector or this.assignedcontrolled.bboxdistanceto.{$moveto} gt $near">
         <set_value name="$approaches" operation="add"/>
         <do_if value="$approaches gt 5">
-          <debug_text text="'[SES][REMOTE] %s could not stay near %s; order fails.'.[this.assignedcontrolled, $target]" chance="$debugchance"/>
+          <debug_text text="'[SES][REMOTE] %s could not stay near %s (%s, limit %s); order fails (job %s).'.[this.assignedcontrolled, $target, this.assignedcontrolled.bboxdistanceto.{$target}, $near, $jobid]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
           <do_if value="@this.assignedcontrolled.order.isrunning">
             <set_order_failed order="this.assignedcontrolled.order" text="{1045,101}" comment="Unable to reach destination."/>
           </do_if>
           <resume label="finish"/>
         </do_if>
         <run_script name="'move.generic'" result="$movesuccess">
-          <param name="destination" value="$target"/>
-          <param name="position" value="position.[0m, 0m, -([$target.size, 100m].max + this.assignedcontrolled.size)]"/>
+          <param name="destination" value="$moveto"/>
+          <param name="position" value="position.[0m, 0m, -([$moveto.size, 100m].max + this.assignedcontrolled.size)]"/>
           <param name="debugchance" value="$debugchance"/>
         </run_script>
         <do_if value="not $movesuccess">
@@ -78,26 +90,69 @@
 
       <!-- The crew's work time, as the EVA work phase (3-15 s). -->
       <stop_moving object="this.assignedcontrolled"/>
+      <!-- The target moved away after the work time: only the approach is redone. -->
+      <do_if value="$worked">
+        <resume label="apply"/>
+      </do_if>
+      <!-- The work starts: the target's refit hold can no longer be cancelled. -->
+      <do_if value="$target != this.assignedcontrolled and @$target.order.id == 'SESRefitHold'">
+        <set_order_state order="$target.order" state="orderstate.critical"/>
+      </do_if>
       <!-- Visible attention only: a crew member flies over in a spacesuit
            first (md/ses_remote_service.xml 'eva_out'); the work time starts
            when the suit is at the target, or after 60 s at most. -->
       <do_if value="this.attention ge attention.visible">
         <set_value name="$eva" exact="true"/>
-        <signal_objects object="player.galaxy" param="'SES_Remote_Service'" param2="table[$id = $jobid, $event = 'eva_out']"/>
-        <wait exact="1s"/>
-        <!-- A cosmetic repair drone (drone ships) is not waited for as long. -->
-        <set_value name="$evauntil" exact="player.age + (if $droneship then 20s else 60s)"/>
-        <set_value name="$suit" exact="@global.$SES_Remote_Jobs.{$jobid}.$suit"/>
-        <do_while value="@$suit.exists and @$target.exists and $suit.distanceto.{$target} gt [$target.size * 0.5, 15m].max + 40m and player.age lt $evauntil">
+        <!-- Drone ships send their real repair drones, as a ship repairing itself
+             does (engineer.ai). Purely visual: the job does the work. L/XL targets
+             only: the network needs a nav mesh, and at S/M targets the drones left
+             the ship but none flew. Those get the single cosmetic drone below. -->
+        <do_if value="$droneship and (@$target.isclass.ship_l or @$target.isclass.ship_xl) and this.assignedcontrolled.availableunits.{unitcategory.repair}.count">
+          <launch_repair_drones object="this.assignedcontrolled" target="$target" components="[$target]" result="$dronenet"/>
+          <!-- The end time is set now and saved with the network: its id does not
+               survive a load, and neither end_repair_mass_traffic nor
+               detach_from_masstraffic could recall these drones without it. -->
+          <do_if value="@$dronenet">
+            <end_mass_traffic network="$dronenet" endtime="player.age + $job.$seconds"/>
+            <set_value name="global.$SES_Remote_Jobs.{$jobid}.$dronenet" exact="$dronenet"/>
+          </do_if>
+          <debug_text text="'[SES][REMOTE] %s launched repair drones at %s, network %s (job %s).'.[this.assignedcontrolled, $target, @$dronenet, $jobid]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
+        </do_if>
+        <!-- Otherwise one cosmetic suit, or a drone when none could be launched. -->
+        <do_if value="not @$dronenet">
+          <signal_objects object="player.galaxy" param="'SES_Remote_Service'" param2="table[$id = $jobid, $event = 'eva_out']"/>
           <wait exact="1s"/>
-        </do_while>
+          <!-- A cosmetic repair drone (drone ships) is not waited for as long. -->
+          <set_value name="$evauntil" exact="player.age + (if $droneship then 20s else 60s)"/>
+          <set_value name="$suit" exact="@global.$SES_Remote_Jobs.{$jobid}.$suit"/>
+          <do_while value="@$suit.exists and @$target.exists and $suit.distanceto.{$target} gt [$target.size * 0.5, 15m].max + 40m and player.age lt $evauntil">
+            <wait exact="1s"/>
+          </do_while>
+        </do_if>
       </do_if>
       <debug_text text="'[SES][REMOTE] %s working on %s for %ss (job %s, crew eva %s).'.[this.assignedcontrolled, $target, $job.$seconds, $jobid, @$eva]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
       <wait exact="$job.$seconds * 1s"/>
+      <set_value name="$worked" exact="true"/>
+      <!-- Mass traffic must be over before either ship moves: the network reached
+           its end time, so let the drones fly home (about 4 s per drone, seen with
+           21), at most 3 min. -->
+      <do_if value="@$dronenet">
+        <set_value name="$droneuntil" exact="player.age + [this.assignedcontrolled.units.{unitcategory.repair}.count * 6s, 180s].min"/>
+        <do_while value="this.assignedcontrolled.availableunits.{unitcategory.repair}.count lt this.assignedcontrolled.units.{unitcategory.repair}.count and player.age lt $droneuntil">
+          <wait exact="1s"/>
+        </do_while>
+        <debug_text text="'[SES][REMOTE] %s repair drones: %s of %s home after the recall (job %s).'.[this.assignedcontrolled, this.assignedcontrolled.availableunits.{unitcategory.repair}.count, this.assignedcontrolled.units.{unitcategory.repair}.count, $jobid]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
+        <set_value name="$dronenet" exact="null"/>
+      </do_if>
+      <label name="apply"/>
       <do_if value="not @$target.exists">
         <resume label="finish"/>
       </do_if>
-      <do_if value="this.assignedcontrolled.sector != $target.sector or this.assignedcontrolled.bboxdistanceto.{$target} gt 1km">
+      <!-- It may have docked or undocked meanwhile; MD measures the same way. -->
+      <set_value name="$moveto" exact="if $job.$mode == 'lxlweld' and @$target.dock.container.exists then $target.dock.container else $target"/>
+      <set_value name="$near" exact="if $job.$mode == 'lxlweld' then [1800m, this.assignedcontrolled.size + $moveto.size + 500m].max else 1km"/>
+      <do_if value="this.assignedcontrolled.sector != $target.sector or this.assignedcontrolled.bboxdistanceto.{$moveto} gt $near">
+        <debug_text text="'[SES][REMOTE] %s: %s moved away after the work; approaching again (job %s).'.[this.assignedcontrolled, $target, $jobid]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
         <resume label="approach"/>
       </do_if>
       <signal_objects object="player.galaxy" param="'SES_Remote_Service'" param2="table[$id = $jobid, $event = 'apply']"/>
@@ -133,7 +188,7 @@
       <wait exact="1s"/>
       <do_if value="($job.$state == 'busy' or $job.$state == 'queued') and $sincesignal ge 3">
         <set_value name="$sincesignal" exact="0"/>
-        <do_if value="this.assignedcontrolled.sector != $target.sector or this.assignedcontrolled.bboxdistanceto.{$target} gt 1km">
+        <do_if value="this.assignedcontrolled.sector != $target.sector or this.assignedcontrolled.bboxdistanceto.{$moveto} gt $near">
           <resume label="approach"/>
         </do_if>
         <signal_objects object="player.galaxy" param="'SES_Remote_Service'" param2="table[$id = $jobid, $event = 'apply']"/>
@@ -160,6 +215,11 @@
   <!-- Cancelled by the player or replaced by another order: drop the job so
        nothing is applied later. A job already applying finishes in MD. -->
   <on_abort>
+    <!-- Only a network id from this session: md/ses_remote_service.xml clears it
+         on load, and those drones then come home at the end time set at launch. -->
+    <do_if value="$jobid and @global.$SES_Remote_Jobs.{$jobid}.$dronenet">
+      <end_mass_traffic network="global.$SES_Remote_Jobs.{$jobid}.$dronenet"/>
+    </do_if>
     <do_if value="$jobid">
       <signal_objects object="player.galaxy" param="'SES_Remote_Service'" param2="table[$id = $jobid, $event = 'abort']"/>
     </do_if>

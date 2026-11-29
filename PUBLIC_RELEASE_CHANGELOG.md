@@ -5,6 +5,93 @@ Salvaging. Entries are added only for an explicitly approved public release,
 patch, or hotfix. Internal development versions are compiled into one entry
 under the final public version rather than listed individually.
 
+## v5.10 - 2026-11-28
+
+**French translation and Salvage/Weld Equipment improvements**
+
+### New
+
+- **French translation**, contributed by **dentlongues**. One newer line (the
+  hold order's tooltip) shows in English until its translation follows.
+- **Self-service:** a regulator ship can now salvage from, or weld onto,
+  itself.
+
+### Improvements
+
+- Your own target ship holds in place during a Salvage Equipment or Weld
+  Equipment job instead of flying off, like a drone refit. It drops its orders
+  and gets its default order back when the work is done.
+- SES right-click rows are grouped under their own **Ship Equipment Salvaging**
+  submenu (in Custom Orders) and no longer appear when you right-click an order
+  or other queue item.
+- The hold order a target gets during refits and equipment jobs has a proper
+  map icon.
+- Saved part tiles in the weld planners show the Mk ("Mk1 | Saved: 3").
+- The Avarice Bonding Regulator has the same 50 m reach as the Beam Regulator;
+  welds no longer fail with a range message between 25 and 50 m.
+
+## v5.0 - 2026-11-06
+
+**Drone ships: wrecks of any size, L/XL crafting, and refits on any ship**
+
+### New: Deconstruct Wreck (building drones)
+
+- Select a ship carrying building drones and right-click a wreck of any size:
+  **Deconstruct Wreck**. Several S/M wrecks are worked at once, an L or XL wreck
+  alone. More drones work faster.
+- Each wreck costs Avarice Beam Catalysts from your inventory when the work
+  starts (S 1, M 2, L 6, XL 12). Materials go to the pilot's inventory.
+- L/XL wrecks never give intact equipment: L/XL gear can only be crafted.
+
+### New: L/XL research and crafting
+
+- One L/XL Systems research project per faction, unlocked by that faction's S/M
+  Systems II. It needs L/XL wrecks of that maker deconstructed (an XL counts
+  twice).
+- Finished research lets you craft L and XL weapons, turrets, shields, engines
+  and thrusters at a Crafting Bench. L/XL gear is not sold, and the Black Market
+  does not buy it.
+
+### New: Refit Equipment (repair drones)
+
+- Select a ship carrying repair drones and right-click one of your ships of any
+  size, or the drone ship itself: **Refit Equipment**. No regulator or service
+  crew is needed.
+- The full planner opens: fill, empty or swap any slot or group. New parts come
+  from your salvage inventory. Removed parts go back to it, with no extraction
+  roll. Installs cost Avarice Bonding Catalysts and removals cost Avarice Beam
+  Catalysts, per part: 1 on S ships, otherwise 2, or 6 for an L part and 12 for an
+  XL part.
+- More drones work faster: 10 seconds per catalyst with 20 drones, up to 30
+  minutes.
+- Like a ship at a shipyard, the ship being refitted drops its orders and holds
+  position. It can't be cancelled once the work starts, and its default order
+  resumes afterwards. A docked ship stays docked and keeps its orders.
+- Parts with equipment mods are locked, as at a shipyard.
+- If the plan can't be met when the work ends, the old equipment stays and nothing
+  is spent.
+- On L/XL ships you can watch the drone ship's repair drones at work. Those drones
+  are busy until the job ends, even if you cancel it. On S/M ships one drone flies
+  over instead.
+- Ships carrying repair drones can also use Salvage Equipment on S/M ships without
+  a regulator or service crew. Regulator ships keep Salvage Equipment and Weld
+  Equipment as before, and so does EVA work.
+- A regulator ship can now salvage from or weld onto itself: select it and
+  right-click it.
+- Salvage Equipment and Weld Equipment on one of your own ships now hold that ship
+  in place until the job is done, as refits do. Before, a target that kept flying
+  could leave the crew member's spacesuit behind.
+
+### Also new
+
+- Destroyed ships can now drop catalysts.
+- A GalNet article announces the change once per save.
+
+### Notes
+
+- New texts are in English in the German translation until the translator
+  updates them.
+
 ## v4.11 - 2026-10-23
 
 **Fix: Paranid and Teladi capital-ship shields**

@@ -2,8 +2,8 @@
 
 **Author:** Alakeram  
 **Game:** X4: Foundations 9.00  
-**Release:** v4.11<br>
-**Scope:** Production S/M salvage, native refitting, persistent inventory, and Black Market trading
+**Release:** v5.10<br>
+**Scope:** S/M salvage, drone wreck deconstruction of any size, L/XL crafting, refits on any ship, persistent inventory, and Black Market trading
 
 **Public release notes:** [PUBLIC_RELEASE_CHANGELOG.md](PUBLIC_RELEASE_CHANGELOG.md)
 
@@ -14,6 +14,31 @@ through a dedicated Black Market parts network.
 
 Shipyards call it theft. Scrappers call it recovery. The Black Market calls it
 demand.
+
+## What Changed in v5.10
+
+- **French translation** by **dentlongues**.
+- A regulator ship can salvage from or weld onto itself.
+- Your own target ship holds in place during Salvage/Weld Equipment jobs.
+- SES right-click rows sit in their own Ship Equipment Salvaging submenu and no
+  longer show on order right-clicks. The hold order has a map icon.
+- Weld planner tiles show the Mk; the Bonding Regulator reaches 50 m like the
+  Beam Regulator.
+
+## What Changed in v5.0
+
+- **Deconstruct Wreck:** a ship with building drones takes wrecks of any size
+  apart for materials, for Avarice Beam Catalysts. L/XL wrecks give no intact
+  equipment.
+- **L/XL research and crafting:** one research project per faction, fed by L/XL
+  wreck deconstructions, then L and XL gear at a Crafting Bench.
+- **Refit Equipment:** a ship with repair drones refits any of your ships, or
+  itself, in the full planner: fill, empty or swap. No regulator or service crew.
+  Removed parts return to the salvage inventory. Installs cost Avarice Bonding
+  Catalysts, removals Avarice Beam Catalysts.
+- The ship being refitted drops its orders and holds, as at a shipyard. Docked
+  ships stay docked. Modded parts are locked.
+- Destroyed ships can drop catalysts. A GalNet article announces the change.
 
 ## What Changed in v4.11
 
@@ -200,7 +225,12 @@ experimental setting.
 - Revalidate target state, range, inventory, catalysts, slot capacity, exact
   macros, and post-mutation counts before spending or crediting resources.
 - Review successful and failed salvage results after extraction.
-- Install only into empty, compatible slots on player-owned S/M ships.
+- In EVA or with a regulator ship, install only into empty, compatible slots on
+  player-owned S/M ships.
+- Refit any player-owned ship with repair drones: fill, empty or swap any slot
+  or group.
+- Deconstruct wrecks of any size with building drones, and craft L/XL equipment
+  from L/XL research.
 - Recover and install these production equipment categories:
   - weapons;
   - shield generators;
@@ -370,8 +400,9 @@ start with an empty salvage inventory.
 - SES-specific UI behavior remains inside the SES extension and consumes
   published Kuertee UIX callbacks.
 - Kuertee UI Extensions itself is not patched by the release package.
-- Current tested gameplay scope is S and M ships.
-- L/XL recovery and detailed component condition remain future scope.
+- EVA salvage and Salvage Equipment work on S and M ships. L/XL ships are refitted
+  by repair drones, and L/XL equipment comes from crafting.
+- Detailed component condition remains future scope.
 - Deployables, countermeasures, mines, satellites, probes, beacons, internal
   wares, restricted ship-specific equipment, and L/XL dealer equipment are not
   treated as normal recoverable S/M components.
@@ -381,7 +412,8 @@ start with an empty salvage inventory.
 ## Translations
 
 SES reserves X4 text page `1171361` and ships an English fallback catalog at
-`t/0001.xml`. The included German translation uses `t/0001-l049.xml`.
+`t/0001.xml`. The included German translation uses `t/0001-l049.xml`, the
+French translation `t/0001-l033.xml`.
 Community translators can add another language file without editing gameplay
 code.
 
@@ -406,6 +438,7 @@ files must preserve all text IDs and `%s`/`%d` format tokens.
 
 - **Alakeram** - design and development.
 - **TheSylance** - German translation.
+- **dentlongues** - French translation.
 - **Kuertee** and UI Extensions contributors - shared UI callback framework.
 - **SirNukes** - Mod Support APIs.
 - **JLPH / Options Helper contributors** - extension options framework.
@@ -413,6 +446,6 @@ files must preserve all text IDs and `%s`/`%d` format tokens.
 ## Short Storefront Description
 
 Recover exact weapons, shields, engines, thrusters, and turrets from eligible
-S/M ships, store them in a persistent salvage inventory, preview and install
-them through X4's native Ship Configuration interface, or trade them through a
-dedicated Black Market parts network.
+S/M ships, take wrecks of any size apart with building drones, craft L/XL gear,
+refit any of your ships with repair drones through X4's native Ship Configuration
+interface, or trade parts through a dedicated Black Market network.

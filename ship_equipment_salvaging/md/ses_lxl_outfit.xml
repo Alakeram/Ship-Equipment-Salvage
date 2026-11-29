@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="SES_LXL_Outfit" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <!-- Refit by repair drones (L/XL update BETA,
+       docs/LXL_DRONE_DECONSTRUCTION_DESIGN.md "full-plan loadout").
+
+       1. A drone ship (repair drones aboard) is ordered to refit a player ship
+          of any size from the map (md/ses_remote_service.xml forwards it here).
+       2. The native Ship Configuration planner opens read-only; the L/XL
+          planner (ui/menu_ses_lxl_outfit_uix.lua) lets the player fill, empty
+          and swap slots and groups natively; new parts come from the salvage
+          inventory.
+       3. On confirm Lua saves the whole plan as a temporary local loadout and
+          sends its id; MD loads it here at once (get_loadout), Lua deletes the
+          saved copy, and a Remote Service job (mode lxlweld) is queued.
+       4. After the drones' work time, Apply puts the loadout on and compares
+          every ware before/after. Net gains need saved parts and Bonding
+          Catalysts; net losses go back to the salvage inventory with no
+          extraction roll (own ships, Marek 2026-10-27) and cost Beam
+          Catalysts, both by part size. If anything does not add up the old
+          loadout goes back and nothing is spent. -->
+  <cues>
+    <!-- Open the planner. param = table[$ship, $target]. -->
+    <cue name="SES_LXL_Outfit_Open_V1" instantiate="true">
+      <conditions>
+        <event_cue_signalled />
+      </conditions>
+      <actions>
+        <set_value name="$Ship" exact="event.param.$ship" />
+        <set_value name="$Target" exact="event.param.$target" />
+        <run_actions ref="md.SES_Remote_Service.SES_Remote_Ship_Problem_V1" result="$Problem">
+          <param name="Ship" value="$Ship" />
+          <param name="Mode" value="'lxlweld'" />
+        </run_actions>
+        <run_actions ref="md.SES_Remote_Service.SES_Remote_Target_OK_V1" result="$TargetOK">
+          <param name="Target" value="$Target" />
+          <param name="Mode" value="'lxlweld'" />
+        </run_actions>
+        <run_actions ref="md.SES_Remote_Service.SES_Remote_Busy_V1" result="$Busy" />
+        <!-- A planner left open for 10 minutes without a confirm is stale. -->
+        <do_if value="@global.$SES_LXL_Outfit_Session and player.age gt global.$SES_LXL_Outfit_Session.$opened + 600s">
+          <remove_value name="global.$SES_LXL_Outfit_Session" />
+        </do_if>
+        <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][LXL OUTFIT] Open ship=%s target=%s problem=%s targetok=%s busy=%s session=%s'.[$Ship, $Target, $Problem, $TargetOK, $Busy, @global.$SES_LXL_Outfit_Session]" />
+        <do_if value="not @global.$SES_LXL_Salvage_Beta_Enabled">
+          <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][LXL OUTFIT] BETA off; no L/XL outfitting.'" />
+        </do_if>
+        <do_elseif value="$Problem">
+          <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{$Problem}]" />
+        </do_elseif>
+        <do_elseif value="not $TargetOK">
+          <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{1262}]" />
+        </do_elseif>
+        <do_elseif value="$Busy or @global.$SES_LXL_Outfit_Session or @$Ship.order.id == 'SESRefitHold' or @$Target.order.id == 'SESRefitHold'">
+          <show_notification text="readtext.{1171361}.{1266}" />
+        </do_elseif>
+        <do_else>
+        <run_actions ref="SES_LXL_Outfit_Inventory_V1" result="$Rows"><param name="Target" value="$Target" /></run_actions>
+        <run_actions ref="SES_LXL_Outfit_Installed_V1" result="$InstalledRows"><param name="Target" value="$Target" /></run_actions>
+        <set_value name="$Token" exact="'lxl%s'.[(player.age)i]" />
+        <set_value name="global.$SES_LXL_Outfit_Session" exact="table[$ship = $Ship, $target = $Target, $token = $Token, $opened = player.age]" />
+        <set_value name="player.entity.$SES_LXL_Outfit_Data" exact="table[
+          $token = $Token,
+          $target = $Target,
+          $targetname = $Target.knownname,
+          $shipname = $Ship.knownname,
+          $catalysts = player.entity.inventory.{ware.ses_avarice_bonding_catalyst}.count,
+          $beam = player.entity.inventory.{ware.ses_avarice_beam_catalyst}.count,
+          $inventory = $Rows,
+          $installed = $InstalledRows
+        ]" />
+        <!-- Tell the S/M planner module another planner owns this menu. -->
+        <raise_lua_event name="'SES.M5.NativePlanner'" param="'state;lxlweld;%s;0;0;0;0;0'.[$Target.knownname]" />
+        <raise_lua_event name="'SES.LXL.Outfit'" param="'open;%s'.[$Token]" />
+        <signal_cue_instantly cue="SES_LXL_Outfit_Open_Menu_V1" param="$Target" />
+        </do_else>
+      </actions>
+    </cue>
+
+    <cue name="SES_LXL_Outfit_Open_Menu_V1" instantiate="true">
+      <conditions>
+        <event_cue_signalled />
+      </conditions>
+      <delay exact="1s" />
+      <actions>
+        <do_if value="@global.$SES_LXL_Outfit_Session.$target == event.param">
+          <open_menu menu="ShipConfigurationMenu" param="[0, 0, null, 'upgrade', [event.param]]" />
+        </do_if>
+      </actions>
+    </cue>
+
+    <!-- Saved parts for the planner, one row per ware: id, macro, name,
+         category, count and Bonding Catalyst cost per piece. -->
+    <library name="SES_LXL_Outfit_Inventory_V1" purpose="run_actions">
+      <params><param name="Target" /></params>
+      <actions>
+        <set_value name="$InvRows" exact="[]" />
+        <set_value name="$InvByWare" exact="table[]" />
+        <do_for_each name="$InvEntry" in="if @global.$SES_Salvage_Inventory then global.$SES_Salvage_Inventory else []">
+          <set_value name="$InvWare" exact="@$InvEntry.$ware" />
+          <do_if value="$InvWare and @$InvWare.objectmacro and @$InvEntry.$count gt 0 and ['weapons', 'turrets', 'shields', 'engines', 'thrusters'].indexof.{@$InvEntry.$category}">
+            <do_if value="$InvByWare.{$InvWare}?">
+              <set_value name="$InvByWare.{$InvWare}.$count" operation="add" exact="$InvEntry.$count" />
+            </do_if>
+            <do_else>
+              <run_actions ref="SES_LXL_Outfit_Cost_V1" result="$InvCost"><param name="Ware" value="$InvWare" /><param name="Target" value="$Target" /></run_actions>
+              <set_value name="$InvByWare.{$InvWare}" exact="table[
+                $wareid = $InvWare.id, $macro = $InvWare.objectmacro.id, $name = $InvWare.name,
+                $category = $InvEntry.$category, $count = $InvEntry.$count, $cost = $InvCost
+              ]" />
+            </do_else>
+          </do_if>
+        </do_for_each>
+        <do_for_each name="$InvWare" valuename="$InvRow" in="$InvByWare">
+          <append_to_list name="$InvRows" exact="$InvRow" />
+        </do_for_each>
+        <return value="$InvRows" />
+      </actions>
+    </library>
+
+    <!-- Installed equipment of the target, one row per ware (macro, name,
+         catalyst cost per piece), so the planner can price removals. -->
+    <library name="SES_LXL_Outfit_Installed_V1" purpose="run_actions">
+      <params><param name="Target" /></params>
+      <actions>
+        <set_value name="$InsRows" exact="[]" />
+        <run_actions ref="SES_LXL_Outfit_Snapshot_V1" result="$InsSnap"><param name="Target" value="$Target" /></run_actions>
+        <do_for_each name="$InsWare" valuename="$InsCount" in="$InsSnap">
+          <do_if value="@$InsWare.objectmacro">
+            <run_actions ref="SES_LXL_Outfit_Cost_V1" result="$InsCost"><param name="Ware" value="$InsWare" /><param name="Target" value="$Target" /></run_actions>
+            <append_to_list name="$InsRows" exact="table[$wareid = $InsWare.id, $macro = $InsWare.objectmacro.id, $name = $InsWare.name, $count = $InsCount, $cost = $InsCost]" />
+          </do_if>
+        </do_for_each>
+        <return value="$InsRows" />
+      </actions>
+    </library>
+
+    <!-- Catalysts per installed or removed piece: by part size, as the drone
+         wreck costs (M 2, L 6, XL 12); S/M parts 2, or 1 on an S ship as with
+         S/M welding. Bonding Catalysts for installs, Beam Catalysts for removals. -->
+    <library name="SES_LXL_Outfit_Cost_V1" purpose="run_actions">
+      <params>
+        <param name="Ware" />
+        <param name="Target" />
+      </params>
+      <actions>
+        <set_value name="$CostInfo" exact="@global.$SES_LXL_Craft_Info.{$Ware}" />
+        <return value="if @$CostInfo.$size == 'XL' then 12 else if @$CostInfo.$size == 'L' then 6 else if @$Target.isclass.ship_s then 1 else 2" />
+      </actions>
+    </library>
+
+    <!-- Every installed equipment piece, counted per ware. loadout.wares is a
+         plain ware list that does not repeat once per piece (grouped turrets
+         and shields were undercounted), so components are counted instead;
+         weapons.all includes turrets. Thrusters come from the loadout. -->
+    <library name="SES_LXL_Outfit_Snapshot_V1" purpose="run_actions">
+      <params><param name="Target" /></params>
+      <actions>
+        <set_value name="$SnapCounts" exact="table[]" />
+        <set_value name="$SnapItems" exact="[]" />
+        <do_for_each name="$SnapPart" in="$Target.weapons.all.list">
+          <append_to_list name="$SnapItems" exact="@$SnapPart.macro.ware" />
+        </do_for_each>
+        <do_for_each name="$SnapPart" in="$Target.shields.all.list">
+          <append_to_list name="$SnapItems" exact="@$SnapPart.macro.ware" />
+        </do_for_each>
+        <do_for_each name="$SnapPart" in="$Target.engines.all.list">
+          <append_to_list name="$SnapItems" exact="@$SnapPart.macro.ware" />
+        </do_for_each>
+        <do_for_each name="$SnapWare" in="if @$Target.loadout.wares.list then $Target.loadout.wares.list else []">
+          <run_actions ref="md.SES_Equipment_Salvager_Probe.SES_Get_Equipment_Category_V1" result="$SnapCategory"><param name="Ware" value="$SnapWare" /></run_actions>
+          <do_if value="$SnapCategory == 'thrusters' and not $SnapItems.indexof.{$SnapWare}">
+            <append_to_list name="$SnapItems" exact="$SnapWare" />
+          </do_if>
+        </do_for_each>
+        <do_for_each name="$SnapWare" in="$SnapItems">
+          <do_if value="not $SnapWare">
+            <continue />
+          </do_if>
+          <run_actions ref="md.SES_Equipment_Salvager_Probe.SES_Get_Equipment_Category_V1" result="$SnapCategory"><param name="Ware" value="$SnapWare" /></run_actions>
+          <do_if value="['weapons', 'turrets', 'shields', 'engines', 'thrusters'].indexof.{$SnapCategory}">
+            <set_value name="$SnapCounts.{$SnapWare}" exact="(if $SnapCounts.{$SnapWare}? then $SnapCounts.{$SnapWare} else 0) + 1" />
+          </do_if>
+        </do_for_each>
+        <return value="$SnapCounts" />
+      </actions>
+    </library>
+
+    <!-- Lua confirm. Wire: [1, token, loadout id, pieces to install, Bonding
+         Catalyst cost, pieces to remove, Beam Catalyst cost]. -->
+    <cue name="SES_LXL_Outfit_Confirm_V1" instantiate="true">
+      <conditions>
+        <event_ui_triggered screen="'SES_LXL_Outfit'" control="'confirm'" />
+      </conditions>
+      <actions>
+        <set_value name="$Wire" exact="event.param3" />
+        <set_value name="$Session" exact="@global.$SES_LXL_Outfit_Session" />
+        <set_value name="$Ok" exact="$Session and @$Wire.count ge 5 and @$Wire.{1} == 1 and $Wire.{2} == $Session.$token" />
+        <set_value name="$LoadoutId" exact="if $Ok then $Wire.{3} else null" />
+        <set_value name="$Loadout" exact="null" />
+        <do_if value="$Ok and $LoadoutId and @$Session.$target.exists">
+          <get_loadout loadout="$LoadoutId" macro="$Session.$target.macro" result="$Loadout" />
+        </do_if>
+        <!-- The saved copy is only a transport; delete it either way. -->
+        <do_if value="$Ok and $LoadoutId and @$Session.$target.exists">
+          <raise_lua_event name="'SES.LXL.Outfit'" param="'remove;%s;%s'.[$Session.$target.macro.id, $LoadoutId]" />
+        </do_if>
+        <set_value name="$Removed" exact="if @$Wire.count ge 7 then $Wire.{6} else 0" />
+        <set_value name="$BeamCost" exact="if @$Wire.count ge 7 then $Wire.{7} else 0" />
+        <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][LXL OUTFIT] Confirm ok=%s id=%s loadout=%s pieces=%s cost=%s removed=%s beam=%s session=%s'.[$Ok, $LoadoutId, $Loadout, @$Wire.{4}, @$Wire.{5}, $Removed, $BeamCost, $Session]" />
+        <do_if value="$Ok and $Loadout">
+          <set_value name="$Ship" exact="$Session.$ship" />
+          <set_value name="$Target" exact="$Session.$target" />
+          <run_actions ref="md.SES_Remote_Service.SES_Remote_Ship_Problem_V1" result="$Problem">
+            <param name="Ship" value="$Ship" />
+            <param name="Mode" value="'lxlweld'" />
+          </run_actions>
+          <do_if value="$Problem">
+            <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{$Problem}]" />
+          </do_if>
+          <!-- Another refit got there while this planner was open. -->
+          <do_elseif value="@$Ship.order.id == 'SESRefitHold' or @$Target.order.id == 'SESRefitHold'">
+            <show_notification text="readtext.{1171361}.{1266}" />
+          </do_elseif>
+          <do_else>
+            <!-- Work time: 10 s per catalyst of the plan (installs and
+                 removals) at 20 repair drones, longer with fewer drones
+                 (Marek: fewer drones, much longer). -->
+            <set_value name="$Drones" exact="[$Ship.units.{unitcategory.repair}.count, 1].max" />
+            <set_value name="$Seconds" exact="[[(($Wire.{5} + $BeamCost) * 10 * 20) / $Drones, 15].max, 1800].min" />
+            <set_value name="global.$SES_Remote_Job_Counter" operation="add" />
+            <set_value name="$Id" exact="'$remote_%s'.[global.$SES_Remote_Job_Counter]" />
+            <set_value name="global.$SES_Remote_Jobs.{$Id}" exact="table[$id = $Id, $mode = 'lxlweld', $ship = $Ship, $target = $Target, $loadout = $Loadout, $quantity = $Wire.{4} + $Removed, $seconds = $Seconds, $state = 'queued', $created = player.age]" />
+            <create_order object="$Ship" id="'SESRemoteService'">
+              <param name="target" value="$Target" />
+              <param name="jobid" value="$Id" />
+            </create_order>
+            <!-- As at a shipyard: the target drops its orders and holds until the
+                 job ends (aiscripts/order.ses.refit.hold.xml). Its default order
+                 resumes afterwards. Not on a self-refit or the player's own ship,
+                 and not on a docked ship: cancelling its orders undocks it, and it
+                 is refitted where it sits. -->
+            <do_if value="$Target != $Ship and $Target != player.controlled and @$Target.assignedpilot.exists and not @$Target.dock">
+              <cancel_all_orders object="$Target" />
+              <create_order object="$Target" id="'SESRefitHold'" immediate="true">
+                <param name="jobid" value="$Id" />
+              </create_order>
+            </do_if>
+            <show_notification text="readtext.{1171361}.{1296}.[$Ship.knownname, $Target.knownname, $Wire.{4}, $Removed]" />
+            <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][LXL OUTFIT] Queued job=%s ship=%s target=%s pieces=%s removed=%s seconds=%s drones=%s'.[$Id, $Ship, $Target, $Wire.{4}, $Removed, $Seconds, $Drones]" />
+          </do_else>
+        </do_if>
+        <do_elseif value="$Ok">
+          <show_notification text="readtext.{1171361}.{1259}.[readtext.{1171361}.{1267}]" />
+        </do_elseif>
+        <do_if value="$Ok">
+          <run_actions ref="SES_LXL_Outfit_End_Session_V1" />
+          <set_value name="global.$SES_Menu_Cooldown_Until" exact="player.age + 2s" />
+        </do_if>
+      </actions>
+    </cue>
+
+    <!-- Planner closed without a confirm. -->
+    <cue name="SES_LXL_Outfit_Menu_Closed_V1" instantiate="true">
+      <conditions>
+        <event_ui_triggered screen="'ShipConfigurationMenu'" control="'menu_close'" />
+        <check_value value="@global.$SES_LXL_Outfit_Session" />
+      </conditions>
+      <delay exact="500ms" />
+      <actions>
+        <do_if value="@global.$SES_LXL_Outfit_Session">
+          <run_actions ref="SES_LXL_Outfit_End_Session_V1" />
+        </do_if>
+      </actions>
+    </cue>
+
+    <library name="SES_LXL_Outfit_End_Session_V1" purpose="run_actions">
+      <actions>
+        <remove_value name="global.$SES_LXL_Outfit_Session" />
+        <remove_value name="player.entity.$SES_LXL_Outfit_Data" />
+        <raise_lua_event name="'SES.LXL.Outfit'" param="'close'" />
+      </actions>
+    </library>
+
+    <!-- Removed parts back into the salvage inventory (no extraction roll). -->
+    <library name="SES_LXL_Outfit_Credit_V1" purpose="run_actions">
+      <params>
+        <param name="Ware" />
+        <param name="Count" />
+      </params>
+      <actions>
+        <do_if value="not @global.$SES_Salvage_Inventory">
+          <set_value name="global.$SES_Salvage_Inventory" exact="[]" />
+        </do_if>
+        <set_value name="$CrIndex" exact="0" />
+        <do_for_each name="$CrEntry" in="global.$SES_Salvage_Inventory" counter="$CrI">
+          <do_if value="$CrIndex == 0 and @$CrEntry.$wareid == $Ware.id">
+            <set_value name="$CrIndex" exact="$CrI" />
+          </do_if>
+        </do_for_each>
+        <do_if value="$CrIndex gt 0">
+          <set_value name="global.$SES_Salvage_Inventory.{$CrIndex}.$count" exact="(if @global.$SES_Salvage_Inventory.{$CrIndex}.$count then global.$SES_Salvage_Inventory.{$CrIndex}.$count else 0) + $Count" />
+          <set_value name="global.$SES_Salvage_Inventory.{$CrIndex}.$lasttime" exact="player.age" />
+        </do_if>
+        <do_else>
+          <set_value name="$CrFaction" exact="'--'" />
+          <do_for_each name="$CrPair" in="[[race.argon, 'ARG'], [race.boron, 'BOR'], [race.split, 'SPL'], [race.paranid, 'PAR'], [race.teladi, 'TEL'], [race.terran, 'TER'], [race.xenon, 'XEN'], [race.khaak, 'KHK'], [race.drone, 'DRN']]">
+            <do_if value="$CrFaction == '--' and @$Ware.objectmacro.makerraces.indexof.{$CrPair.{1}}">
+              <set_value name="$CrFaction" exact="$CrPair.{2}" />
+            </do_if>
+          </do_for_each>
+          <run_actions ref="md.SES_Equipment_Salvager_Probe.SES_Get_Equipment_Category_V1" result="$CrCategory"><param name="Ware" value="$Ware" /></run_actions>
+          <append_to_list name="global.$SES_Salvage_Inventory" exact="table[
+            $ware = $Ware, $wareid = $Ware.id, $macro = $Ware.objectmacro, $name = $Ware.name,
+            $faction = $CrFaction, $category = $CrCategory, $count = $Count, $lasttime = player.age
+          ]" />
+        </do_else>
+      </actions>
+    </library>
+
+    <!-- Apply a queued job after the drones' work (md/ses_remote_service.xml
+         'apply'). Returns the number of installed plus removed pieces, or 0
+         when nothing changed. -->
+    <library name="SES_LXL_Outfit_Apply_V1" purpose="run_actions">
+      <params><param name="Job" /></params>
+      <actions>
+        <set_value name="$ApTarget" exact="$Job.$target" />
+        <run_actions ref="SES_LXL_Outfit_Snapshot_V1" result="$ApBefore"><param name="Target" value="$ApTarget" /></run_actions>
+        <set_value name="$ApOldLoadout" exact="$ApTarget.loadout" />
+        <apply_loadout object="$ApTarget" loadout="$Job.$loadout" flags="weapons turrets turretgroups shields shieldgroups engines thrusters" />
+        <run_actions ref="SES_LXL_Outfit_Snapshot_V1" result="$ApAfter"><param name="Target" value="$ApTarget" /></run_actions>
+
+        <!-- Net change per ware: losses go back to the inventory for Beam
+             Catalysts, gains need saved parts and Bonding Catalysts. -->
+        <set_value name="$ApValid" exact="true" />
+        <set_value name="$ApReason" exact="''" />
+        <set_value name="$ApGains" exact="table[]" />
+        <set_value name="$ApLosses" exact="table[]" />
+        <set_value name="$ApPieces" exact="0" />
+        <set_value name="$ApRemoved" exact="0" />
+        <set_value name="$ApCost" exact="0" />
+        <set_value name="$ApBeamCost" exact="0" />
+        <do_for_each name="$ApWare" valuename="$ApCount" in="$ApBefore">
+          <set_value name="$ApLoss" exact="$ApCount - (if $ApAfter.{$ApWare}? then $ApAfter.{$ApWare} else 0)" />
+          <do_if value="$ApLoss gt 0">
+            <set_value name="$ApLosses.{$ApWare}" exact="$ApLoss" />
+            <set_value name="$ApRemoved" operation="add" exact="$ApLoss" />
+            <run_actions ref="SES_LXL_Outfit_Cost_V1" result="$ApUnit"><param name="Ware" value="$ApWare" /><param name="Target" value="$ApTarget" /></run_actions>
+            <set_value name="$ApBeamCost" operation="add" exact="$ApLoss * $ApUnit" />
+          </do_if>
+        </do_for_each>
+        <do_for_each name="$ApWare" valuename="$ApCount" in="$ApAfter">
+          <set_value name="$ApGain" exact="$ApCount - (if $ApBefore.{$ApWare}? then $ApBefore.{$ApWare} else 0)" />
+          <do_if value="$ApGain gt 0">
+            <set_value name="$ApGains.{$ApWare}" exact="$ApGain" />
+            <set_value name="$ApPieces" operation="add" exact="$ApGain" />
+            <run_actions ref="SES_LXL_Outfit_Cost_V1" result="$ApUnit"><param name="Ware" value="$ApWare" /><param name="Target" value="$ApTarget" /></run_actions>
+            <set_value name="$ApCost" operation="add" exact="$ApGain * $ApUnit" />
+            <!-- The saved copies must cover the gain. -->
+            <set_value name="$ApHave" exact="0" />
+            <do_for_each name="$ApEntry" in="if @global.$SES_Salvage_Inventory then global.$SES_Salvage_Inventory else []">
+              <do_if value="@$ApEntry.$wareid == $ApWare.id and @$ApEntry.$count gt 0">
+                <set_value name="$ApHave" operation="add" exact="$ApEntry.$count" />
+              </do_if>
+            </do_for_each>
+            <do_if value="$ApHave lt $ApGain">
+              <set_value name="$ApValid" exact="false" />
+              <set_value name="$ApReason" exact="'not saved %s (%s/%s)'.[$ApWare.id, $ApHave, $ApGain]" />
+            </do_if>
+          </do_if>
+        </do_for_each>
+        <do_if value="$ApValid and $ApPieces + $ApRemoved == 0">
+          <set_value name="$ApValid" exact="false" />
+          <set_value name="$ApReason" exact="'nothing changed'" />
+        </do_if>
+        <do_if value="$ApValid and player.entity.inventory.{ware.ses_avarice_bonding_catalyst}.count lt $ApCost">
+          <set_value name="$ApValid" exact="false" />
+          <set_value name="$ApReason" exact="'bonding catalysts %s/%s'.[player.entity.inventory.{ware.ses_avarice_bonding_catalyst}.count, $ApCost]" />
+        </do_if>
+        <do_if value="$ApValid and player.entity.inventory.{ware.ses_avarice_beam_catalyst}.count lt $ApBeamCost">
+          <set_value name="$ApValid" exact="false" />
+          <set_value name="$ApReason" exact="'beam catalysts %s/%s'.[player.entity.inventory.{ware.ses_avarice_beam_catalyst}.count, $ApBeamCost]" />
+        </do_if>
+
+        <do_if value="not $ApValid">
+          <!-- Put the old loadout back; nothing is spent. -->
+          <apply_loadout object="$ApTarget" loadout="$ApOldLoadout" flags="weapons turrets turretgroups shields shieldgroups engines thrusters" />
+          <run_actions ref="SES_LXL_Outfit_Snapshot_V1" result="$ApRestored"><param name="Target" value="$ApTarget" /></run_actions>
+          <set_value name="$ApRestoredOk" exact="$ApRestored.keys.count == $ApBefore.keys.count" />
+          <do_for_each name="$ApWare" valuename="$ApCount" in="$ApBefore">
+            <do_if value="(if $ApRestored.{$ApWare}? then $ApRestored.{$ApWare} else 0) != $ApCount">
+              <set_value name="$ApRestoredOk" exact="false" />
+            </do_if>
+          </do_for_each>
+          <show_notification text="readtext.{1171361}.{1290}.[$ApTarget.knownname]" />
+          <debug_text chance="100" text="'[SES][LXL OUTFIT] Apply rejected target=%s reason=%s restored=%s'.[$ApTarget, $ApReason, $ApRestoredOk]" />
+          <return value="0" />
+        </do_if>
+
+        <!-- Charge the exact gain: saved parts, then Bonding Catalysts. -->
+        <do_for_each name="$ApWare" valuename="$ApGain" in="$ApGains">
+          <set_value name="$ApLeft" exact="$ApGain" />
+          <do_for_each name="$ApEntry" in="global.$SES_Salvage_Inventory">
+            <do_if value="$ApLeft gt 0 and @$ApEntry.$wareid == $ApWare.id and @$ApEntry.$count gt 0">
+              <set_value name="$ApTake" exact="[$ApEntry.$count, $ApLeft].min" />
+              <set_value name="$ApEntry.$count" exact="$ApEntry.$count - $ApTake" />
+              <set_value name="$ApEntry.$lasttime" exact="player.age" />
+              <set_value name="$ApLeft" exact="$ApLeft - $ApTake" />
+            </do_if>
+          </do_for_each>
+        </do_for_each>
+        <do_for_each name="$ApWare" valuename="$ApLoss" in="$ApLosses">
+          <run_actions ref="SES_LXL_Outfit_Credit_V1">
+            <param name="Ware" value="$ApWare" />
+            <param name="Count" value="$ApLoss" />
+          </run_actions>
+        </do_for_each>
+        <do_if value="$ApCost gt 0">
+          <remove_inventory entity="player.entity" ware="ware.ses_avarice_bonding_catalyst" exact="$ApCost" />
+        </do_if>
+        <do_if value="$ApBeamCost gt 0">
+          <remove_inventory entity="player.entity" ware="ware.ses_avarice_beam_catalyst" exact="$ApBeamCost" />
+        </do_if>
+        <set_value name="$ApText" exact="readtext.{1171361}.{1291}.[@$Job.$ship.knownname, $ApTarget.knownname, $ApPieces, $ApRemoved, $ApCost, $ApBeamCost]" />
+        <show_notification text="$ApText" />
+        <write_to_logbook category="general" title="readtext.{1171361}.{1250}" text="$ApText" object="$ApTarget" />
+        <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][LXL OUTFIT] Applied target=%s pieces=%s cost=%s removed=%s beam=%s gains=%s losses=%s'.[$ApTarget, $ApPieces, $ApCost, $ApRemoved, $ApBeamCost, $ApGains, $ApLosses]" />
+        <signal_cue_instantly cue="md.SES_Equipment_Salvager_Probe.SES_Salvage_Inventory_UI_Publish_V1" param="'lxl_outfit'" />
+        <return value="$ApPieces + $ApRemoved" />
+      </actions>
+    </library>
+  </cues>
+</mdscript>

@@ -40,7 +40,7 @@ pcall(ffi.cdef, [[
 ]])
 
 local ses = {
-	version = "v411",
+	version = "v510",
 	userdatakey = "ses_tool_mode",
 	controlid = "ses_tool_mode",
 	rowid = "ses_tool_mode_row",
@@ -613,7 +613,7 @@ local function getModeOptions(context, availability)
 			text = salvagerText,
 			icon = "",
 			displayremoveoption = false,
-			mouseOverText = sesText(203, "Hand Laser hits open the SES salvage flow when close enough; transactions are limited to 25 m."),
+			mouseOverText = sesText(203, "Hand Laser hits open the SES salvage flow when close enough; transactions are limited to 50 m."),
 		}
 	elseif state.hasSalvager and not state.hasHandLaser then
 		emit("option_hidden_no_handlaser", "mode=salvage, amount=" .. safeString(state.salvagerAmount)
@@ -628,7 +628,7 @@ local function getModeOptions(context, availability)
 			text = welderText,
 			icon = "",
 			displayremoveoption = false,
-			mouseOverText = sesText(204, "Hand Laser hits open the SES installation flow on valid nearby player-owned S/M ships; transactions are limited to 25 m."),
+			mouseOverText = sesText(204, "Hand Laser hits open the SES installation flow on valid nearby player-owned S/M ships; transactions are limited to 50 m."),
 		}
 	elseif state.hasWelder and not state.hasHandLaser then
 		emit("option_hidden_no_handlaser", "mode=install, amount=" .. safeString(state.welderAmount)
