@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<aiscript name="ses.approach.wreck" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="aiscripts.xsd">
+  <!-- Fly to a spot near a wreck (Salvage Wreck, Deconstruct Wreck). Returns true
+       when the move succeeded; the caller checks the distance.
+       The orders used to fly to a fixed point behind the wreck. Next to a station
+       that point can be inside or behind the station; move.generic then takes any
+       free spot, without a distance limit, and the ship stayed out of range and
+       circled (player report, 2026-12-22). With a sector position move.generic
+       only shifts the spot by up to three ship sizes.
+       - A station within $clearance of the wreck: the spot is on the wreck's far
+         side from the station (free space, clear line of fire), $neardist out.
+       - Otherwise: $openposition (offset to the wreck) when given, else on the
+         side the ship comes from, $neardist out. -->
+  <params>
+    <param name="target" comment="the wreck"/>
+    <param name="neardist" default="1km" comment="distance of the spot from the wreck's centre"/>
+    <param name="openposition" default="null" comment="offset to the wreck used when no station is near"/>
+    <param name="clearance" default="3km" comment="a station closer than this to the wreck counts as near"/>
+    <param name="debugchance" default="0"/>
+  </params>
+  <attention min="unknown">
+    <actions>
+      <do_if value="not @$target.exists or not @$target.sector">
+        <return value="false"/>
+      </do_if>
+      <set_value name="$ship" exact="this.assignedcontrolled"/>
+      <set_value name="$station" exact="null"/>
+      <find_station name="$stations" space="$target.sector" multiple="true"/>
+      <do_for_each name="$candidate" in="$stations">
+        <do_if value="$candidate.bboxdistanceto.{$target} lt $clearance and (not $station or $candidate.bboxdistanceto.{$target} lt $station.bboxdistanceto.{$target})">
+          <set_value name="$station" exact="$candidate"/>
+        </do_if>
+      </do_for_each>
+      <remove_value name="$stations"/>
+
+      <set_value name="$destination" exact="$target"/>
+      <set_value name="$spot" exact="$openposition"/>
+      <do_if value="$station or not $openposition">
+        <!-- Direction: from the station through the wreck, or from the wreck
+             towards the ship. -->
+        <create_position name="$wreckpos" space="$target.sector" object="$target"/>
+        <set_value name="$dirx" exact="0.0"/>
+        <set_value name="$diry" exact="0.0"/>
+        <set_value name="$dirz" exact="-1.0"/>
+        <set_value name="$ref" exact="if $station then $station else if $ship.sector == $target.sector then $ship else null"/>
+        <do_if value="$ref and $ref.distanceto.{$target} gt 1m">
+          <create_position name="$refpos" space="$target.sector" object="$ref"/>
+          <set_value name="$sign" exact="if $station then 1.0 else -1.0"/>
+          <set_value name="$refdist" exact="$ref.distanceto.{$target}"/>
+          <set_value name="$dirx" exact="$sign * ($wreckpos.x - $refpos.x) / $refdist"/>
+          <set_value name="$diry" exact="$sign * ($wreckpos.y - $refpos.y) / $refdist"/>
+          <set_value name="$dirz" exact="$sign * ($wreckpos.z - $refpos.z) / $refdist"/>
+        </do_if>
+        <set_value name="$destination" exact="$target.sector"/>
+        <set_value name="$spot" exact="position.[$wreckpos.x + $dirx * $neardist, $wreckpos.y + $diry * $neardist, $wreckpos.z + $dirz * $neardist]"/>
+      </do_if>
+      <run_script name="'move.generic'" result="$movesuccess">
+        <param name="destination" value="$destination"/>
+        <param name="position" value="$spot"/>
+        <param name="allowwreck" value="true"/>
+        <param name="debugchance" value="$debugchance"/>
+      </run_script>
+      <debug_text text="'[SES][APPROACH] %s to %s: station=%s spot=%s neardist=%s moved=%s now %s from the centre'.[$ship, $target, @$station.knownname, $spot, $neardist, $movesuccess, @$ship.distanceto.{$target}]" chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0"/>
+      <return value="if $movesuccess then true else false"/>
+    </actions>
+  </attention>
+</aiscript>

@@ -2,7 +2,7 @@
 
 **Author:** Alakeram  
 **Game:** X4: Foundations 9.00  
-**Release:** v5.10<br>
+**Release:** v5.11<br>
 **Scope:** S/M salvage, drone wreck deconstruction of any size, L/XL crafting, refits on any ship, persistent inventory, and Black Market trading
 
 **Public release notes:** [PUBLIC_RELEASE_CHANGELOG.md](PUBLIC_RELEASE_CHANGELOG.md)
@@ -14,6 +14,21 @@ through a dedicated Black Market parts network.
 
 Shipyards call it theft. Scrappers call it recovery. The Black Market calls it
 demand.
+
+## What Changed in v5.11
+
+- **Riptide Auto-Salvage for drone ships:** a large ship with building drones
+  takes apart one wreck after another, any size. Set it as the default
+  behaviour, or right-click empty space on the map.
+- **Deconstruct Wreck** also works on station wrecks; Auto-Salvage takes large
+  debris hulks too.
+- Dedicated salvage ships like the Teuta send out their own building drones at
+  L/XL wrecks.
+- Fix: salvage ships no longer circle at wrecks next to stations, and large
+  drone ships no longer fail L/XL wrecks with "Unable to reach destination".
+- SES orders on the map sit under their own **SES Orders** heading.
+- Double rows in the salvage inventory are merged; research progress messages
+  show their numbers.
 
 ## What Changed in v5.10
 

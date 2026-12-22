@@ -29,7 +29,7 @@ pcall(ffi.cdef, [[
 pcall(ffi.cdef, [[void SaveLoadout2(const char* macroname, UILoadout2 uiloadout, const char* source, const char* id, bool overwrite, const char* name, const char* desc);]])
 
 local SES_TEXT_PAGE = 1171361
-local VERSION = "v510"
+local VERSION = "v511"
 local BLACKBOARD = "$SES_LXL_Outfit_Data"
 -- Categories counted for the plan. Grouped turrets and shields live only in
 -- their group entries; engines (a pseudogroup) are counted by slot.

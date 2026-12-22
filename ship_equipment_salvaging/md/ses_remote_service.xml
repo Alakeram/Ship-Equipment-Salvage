@@ -307,25 +307,50 @@
               </run_actions>
               <!-- Drone ships send a repair drone instead of a crew member. -->
               <set_value name="$SuitMacro" exact="if $IsDroneShip then macro.ship_gen_xs_repairdrone_01_a_macro else if $Race == race.argon then macro.ship_arg_xs_spacesuit_01_a_macro else if $Race == race.paranid then macro.ship_par_xs_spacesuit_01_a_macro else if $Race == race.split then macro.ship_spl_xs_spacesuit_01_a_macro else if $Race == race.teladi then macro.ship_tel_xs_spacesuit_01_a_macro else macro.ship_gen_xs_spacesuit_01_a_macro" />
-              <create_ship name="$Suit" macro="$SuitMacro" sector="$Job.$ship.sector" capturable="false" commandeerable="false">
+              <!-- safepos radius is the room the new object needs, not a distance:
+                   a small radius from the ship's centre towards the target puts the
+                   suit just outside the hull on that side. A repair drone is a unit
+                   and does not follow a move order (2026-12-06: it sat where it
+                   spawned), so it appears at the target's hull instead, on the side
+                   facing the drone ship, and stays there for the work time. -->
+              <set_value name="$SuitFrom" exact="if $IsDroneShip then $Job.$target else $Job.$ship" />
+              <set_value name="$SuitTowards" exact="if $IsDroneShip then $Job.$ship else $Job.$target" />
+              <get_safe_pos result="$SuitPos" sector="$SuitFrom.sector" space="$SuitFrom.sector" object="$SuitFrom" radius="10m" directionobject="$SuitTowards" />
+              <create_ship name="$Suit" macro="$SuitMacro" sector="$SuitFrom.sector" capturable="false" commandeerable="false">
                 <owner exact="faction.player" overridenpc="true" />
                 <pilot><select race="if $Race then $Race else race.argon" tags="tag.aipilot" /></pilot>
-                <safepos object="$Job.$ship" radius="[$Job.$ship.size * 0.5, 20m].max" />
+                <position value="$SuitPos" />
               </create_ship>
               <do_if value="@$Suit.exists">
                 <set_value name="$Job.$suit" exact="$Suit" />
-                <create_position name="$Pos" object="$Job.$target" space="$Job.$target.sector" z="[$Job.$target.size * 0.5, 15m].max + 10m" />
-                <create_order object="$Suit" id="'MoveWait'" immediate="true">
-                  <param name="destination" value="[$Job.$target.sector, $Pos]" />
-                </create_order>
+                <do_if value="not $IsDroneShip">
+                  <create_position name="$Pos" object="$Job.$target" space="$Job.$target.sector" z="[$Job.$target.size * 0.5, 15m].max + 10m" />
+                  <create_order object="$Suit" id="'MoveWait'" immediate="true">
+                    <param name="destination" value="[$Job.$target.sector, $Pos]" />
+                  </create_order>
+                </do_if>
+                <do_else>
+                  <!-- Hold the spot: a unit without an order removed itself within
+                       3 s (MCP run 73). -->
+                  <create_order object="$Suit" id="'MoveWait'" immediate="true">
+                    <param name="destination" value="[$SuitFrom.sector, $SuitPos]" />
+                  </create_order>
+                </do_else>
               </do_if>
               <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][REMOTE] Crew EVA out job=%s suit=%s macro=%s'.[$Id, @$Suit, $SuitMacro]" />
             </do_elseif>
             <do_elseif value="$Event == 'eva_back' and @$Job.$suit.exists and @$Job.$ship.exists">
-              <create_position name="$Pos" object="$Job.$ship" space="$Job.$ship.sector" />
-              <create_order object="$Job.$suit" id="'MoveWait'" immediate="true">
-                <param name="destination" value="[$Job.$ship.sector, $Pos]" />
-              </create_order>
+              <!-- The cosmetic repair drone cannot fly back: it is removed now. -->
+              <do_if value="$Job.$suit.macro == macro.ship_gen_xs_repairdrone_01_a_macro">
+                <destroy_object object="$Job.$suit" explosion="false" />
+                <remove_value name="$Job.$suit" />
+              </do_if>
+              <do_else>
+                <create_position name="$Pos" object="$Job.$ship" space="$Job.$ship.sector" />
+                <create_order object="$Job.$suit" id="'MoveWait'" immediate="true">
+                  <param name="destination" value="[$Job.$ship.sector, $Pos]" />
+                </create_order>
+              </do_else>
             </do_elseif>
             <do_elseif value="$Event == 'eva_end'">
               <do_if value="@$Job.$suit.exists">

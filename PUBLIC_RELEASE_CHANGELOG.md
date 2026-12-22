@@ -5,6 +5,51 @@ Salvaging. Entries are added only for an explicitly approved public release,
 patch, or hotfix. Internal development versions are compiled into one entry
 under the final public version rather than listed individually.
 
+## v5.11 - 2026-12-22
+
+**Salvage pathing fixes, drone Auto-Salvage and station wrecks**
+
+### New
+
+- **Riptide Auto-Salvage for drone ships:** a large ship with building drones,
+  such as a Teuta, can run Riptide Auto-Salvage as its default behaviour. It
+  takes apart the nearest unclaimed wreck of any size that you have Avarice
+  Beam Catalysts for, one after the other.
+- **Riptide Auto-Salvage on the map:** with a salvage ship or drone ship
+  selected, right-click empty space to start it around that spot.
+- **Station wrecks and large debris:** Deconstruct Wreck also works on the
+  wrecks of destroyed stations, and Riptide Auto-Salvage takes large debris
+  hulks too. They pay Salvaged Metal and Functional Core Fragments like L or XL
+  ship wrecks, but no graded salvage and no research progress.
+
+### Improvements
+
+- Dedicated salvage ships like the Teuta send out their own building drones
+  while they deconstruct an L or XL wreck, and take them back in when done.
+  Other ships with building drones work the same as before, but no longer show
+  drones flying.
+- SES orders on the map have their own **SES Orders** heading instead of a
+  submenu under Custom Orders.
+
+### Fixes
+
+- Salvage ships no longer circle or fly off when a wreck is close to a station.
+  They park on the open side of the wreck and give up after a few failed tries.
+- Riptide Salvage in Area and Riptide Auto-Salvage go straight to the first
+  wreck instead of flying to the exact centre of the area first.
+- Large drone ships, such as builders, no longer give up on L/XL wrecks with
+  "Unable to reach destination".
+- Riptide Salvage in Area no longer shows when you right-click a station or a
+  ship.
+- The repair drone shown during a refit of an S/M ship appears at that ship
+  instead of far away, and the work starts without the extra wait.
+- The same part no longer shows up in two rows of the salvage inventory.
+  Existing double rows are merged the first time you load a save.
+- Two research progress messages show their numbers instead of "%d".
+
+Some newer texts show in English in the German and French versions until their
+translations follow.
+
 ## v5.10 - 2026-11-28
 
 **French translation and Salvage/Weld Equipment improvements**

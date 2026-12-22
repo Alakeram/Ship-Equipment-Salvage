@@ -277,7 +277,7 @@
     <t id="934">Ziel ist kein unbeanspruchtes kleines oder mittleres Wrack.</t>
     <t id="935">Das Wrack wurde durch Waffenfeuer zerstört. Nichts wurde geborgen.</t>
     <t id="936">Riptide Auto-Salvage</t>
-    <t id="937">Repeatedly salvages the nearest unclaimed small or medium wreck with every Riptide salvage laser and turret on board, in the chosen area or, without one, in the ship&apos;s sector. Requires a Riptide Salvage Laser or Riptide Salvage Turret.</t>
+    <t id="937">Repeatedly works the nearest unclaimed wreck in the chosen area or, without one, in the ship&apos;s sector. With Riptide salvage lasers or turrets it salvages small and medium wrecks; with building drones it deconstructs wrecks of any size and station debris (Avarice Beam Catalysts per wreck). Requires a Riptide Salvage Laser or Turret, or building drones on a large or extra-large ship.</t>
     <t id="938">Riptide Salvage in Area</t>
     <t id="939">Salvage every unclaimed small or medium wreck within the specified area with every Riptide salvage laser and turret on board, nearest first. Requires a Riptide Salvage Laser or Riptide Salvage Turret.</t>
     <!-- Blueprint Research components (BETA): names 1000-1047, descriptions 1050-1057. English placeholder, needs German translation. -->
@@ -377,7 +377,7 @@
     <t id="1179">Compiled from L/XL wreck deconstructions. Deliver to Boso Ta with the required components.</t>
     <t id="1188">L/XL wrecks deconstructed: %d / %d</t>
     <t id="1189">Deconstruct L/XL wrecks built by this maker with a ship carrying building drones. An XL wreck counts twice.</t>
-    <t id="1282">L/XL wreck recorded for %s: %d / %d</t>
+    <t id="1282">L/XL wreck recorded for %s: %s / %s</t>
     <t id="1283">only ships carrying repair drones can refit L/XL ships.</t>
     <t id="1284">Planned Refit</t>
     <t id="1285">Order Refit</t>
@@ -397,6 +397,8 @@
     <t id="1301">the target ship left its refit hold.</t>
     <t id="1302">GalNet - Salvage Crews Turn Ship Drones Into Refit Yards</t>
     <t id="1303">Pirate clans and independent salvagers across the known systems have found a new use for the most ordinary machines aboard a capital ship: its drones.\n\nDockside investigators report that the volatile Avarice catalysts once carried only by suited EVA crews are now being fed directly into standard drone rigs. Loaded with Avarice Beam Catalysts, a ship's building drones are said to take wrecks of any size apart for their materials, including capital hulls that once tied up a yard team for weeks. Repair drones loaded with Avarice Bonding Catalysts go further still, pulling parts off a ship and fitting salvaged ones in open space, on anything from a light fighter to a destroyer. The ship being worked on simply holds position until the drones are done.\n\nCapital-grade equipment, investigators note, rarely survives a wreck in one piece. That has only sent crews back to their fabrication benches, where salvaged metal and stolen research are turning into L and XL mounts no shipyard ever sold them.\n\nA spokesperson for the independent shipyard consortium was blunt about the development.\n\n&quot;We warned everyone about crews in pressure suits. Now any captain with a drone bay and a crooked dealer has a shipyard wherever they happen to park. No slip, no license, no invoice.&quot;\n\nDealers, for their part, report that catalysts have never sold better.\n\nRalen Voss\nIndustrial Affairs Correspondent, GalNet</t>
+    <t id="1304">SES Orders</t>
+    <t id="1305">No building drones aboard. Fit building drones to deconstruct wrecks.</t>
     <t id="1190">Allows the fabrication of salvaged equipment from this manufacturer.</t>
     <t id="1191">Compiled from salvaged equipment teardowns. Deliver to Boso Ta with the required components.</t>
     <t id="1192">Schematics delivered to Boso Ta</t>
@@ -406,7 +408,7 @@
     <t id="1196">Hand over $AMOUNT$ $WARE$</t>
     <t id="1197">You are not carrying the required items.</t>
     <t id="1198">Boso Ta is not at your HQ yet. This research will wait for the schematics.</t>
-    <t id="1199">%s complete: %d blueprints decoded for Fabrication.</t>
+    <t id="1199">%s complete: %s blueprints decoded for Fabrication.</t>
     <t id="1200">Research started. Deliver the items to Boso Ta at your HQ.</t>
     <t id="1201">Researching at your HQ.</t>
     <t id="1202">Use a Crafting Bench to fabricate. Fabrication stays available while you remain in that room.</t>

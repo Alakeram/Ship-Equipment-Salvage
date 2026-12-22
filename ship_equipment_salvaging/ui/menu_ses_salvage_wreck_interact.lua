@@ -73,13 +73,15 @@ local function sesText(id, fallback)
     return fallback
 end
 
--- All SES rows sit in their own "Ship Equipment Salvaging" submenu, through the
--- custom groups UI Extensions adds to the menu (its "Custom Actions" and
--- "Custom Orders" sections; group ids starting "actions_"/"orders_" go to only
--- one of them). A UIX without the groups keeps the rows in the native sections.
+-- SES orders get their own "SES Orders" section (an order section like vanilla
+-- Trade Orders, so it shows while ships are selected), added to the menu's
+-- section list through UIX's prepareSections_on_start. SES actions (regulator
+-- hand-over) sit in a "Ship Equipment Salvaging" submenu under UIX's "Custom
+-- Actions" (group ids starting "actions_" go only there). A UIX without either
+-- keeps the rows in the native sections.
+local SES_ORDERS_SECTION = "ses_equipment_salvaging_orders"
 local SES_GROUPS = {
     interaction = "actions_ses_equipment_salvaging",
-    selected_orders = "orders_ses_equipment_salvaging",
 }
 
 local function ensureGroups()
@@ -90,7 +92,28 @@ local function ensureGroups()
     end
 end
 
+-- Runs before the menu builds its action lists from the sections; adds the
+-- SES Orders section once, after UIX's Custom Orders (or vanilla Trade Orders).
+local function ensureOrdersSection(sections)
+    if type(sections) ~= "table" then return end
+    local anchor
+    for index, section in ipairs(sections) do
+        if section.id == SES_ORDERS_SECTION then
+            section.text = sesText(1304, "SES Orders")
+            return
+        end
+        if section.id == "custom_orders" or (section.id == "trade_orders" and not anchor) then
+            anchor = index
+        end
+    end
+    if not anchor then return end
+    table.insert(sections, anchor + 1, { id = SES_ORDERS_SECTION, text = sesText(1304, "SES Orders"), isorder = true, showloop = true })
+end
+
 local function sesInsert(section, entry)
+    if section == "selected_orders" and type(interactMenu.actions) == "table" and interactMenu.actions[SES_ORDERS_SECTION] then
+        section = SES_ORDERS_SECTION
+    end
     local group = SES_GROUPS[section]
     if group and type(interactMenu.actions) == "table" and interactMenu.actions[group] then
         section = group
@@ -219,14 +242,15 @@ end
 -- "Riptide Salvage in Area" on a right-click in space, next to vanilla Collect
 -- Drops (menu_interactmenu "collectspace"). Same gates as the order: the engine
 -- checks the order's <requires> with IsOrderSelectableFor, plus a pilot.
-local function areaShips()
+local function areaShips(orderid)
+    orderid = orderid or AREA_ORDER_ID
     local result, selected = {}, 0
     if not interactMenu or type(interactMenu.selectedplayerships) ~= "table" then return result, selected end
     for _, component in ipairs(interactMenu.selectedplayerships) do
         local ok, ship64 = pcall(componentID, component)
         if ok and ship64 and ship64 ~= 0 then
             selected = selected + 1
-            local okSel, selectable = pcall(function() return C.IsOrderSelectableFor(AREA_ORDER_ID, ship64) end)
+            local okSel, selectable = pcall(function() return C.IsOrderSelectableFor(orderid, ship64) end)
             if okSel and selectable and GetComponentData(ship64, "assignedpilot") then
                 result[#result + 1] = ship64
             end
@@ -235,22 +259,38 @@ local function areaShips()
     return result, selected
 end
 
+-- The map passes the clicked position with every right-click, also on a
+-- station or ship, so the target itself must be open space (the sector), as
+-- for vanilla Collect Drops.
 local function areaClicked()
-    return interactMenu and interactMenu.offsetcomponent and interactMenu.offsetcomponent ~= 0
-        and interactMenu.offset and C.IsComponentClass(interactMenu.offsetcomponent, "sector")
+    if not (interactMenu and interactMenu.offsetcomponent and interactMenu.offsetcomponent ~= 0
+        and interactMenu.offset and C.IsComponentClass(interactMenu.offsetcomponent, "sector")) then
+        return false
+    end
+    local slot = interactMenu.componentSlot
+    if not slot or not slot.component then return false end
+    local ok, target64 = pcall(componentID, slot.component)
+    return ok and target64 ~= nil and target64 ~= 0 and C.IsComponentClass(target64, "sector")
 end
 
-local function salvageInArea()
+-- Riptide Auto-Salvage (order.ses.salvage.routine) at the clicked spot: the
+-- way to send a building-drone ship (e.g. a Teuta) to work an area, which
+-- cannot take Riptide Salvage in Area (salvage gear only).
+local ROUTINE_CONTENT_TYPE = "ses_salvage_routine_area"
+local ROUTINE_ORDER_ID = "SESSalvageRoutine"
+
+local function salvageInArea(orderid)
+    orderid = orderid or AREA_ORDER_ID
     if areaClicked() and CreateOrder and ConvertStringToLuaID then
         local sector = ConvertStringToLuaID(tostring(interactMenu.offsetcomponent))
         local offset = interactMenu.offset
-        for _, ship64 in ipairs(areaShips()) do
+        for _, ship64 in ipairs(areaShips(orderid)) do
             -- As vanilla menu.orderCollectRadius.
             if interactMenu.clearOtherOrders then
                 pcall(function() C.RemoveAllOrders2(ship64, false, interactMenu.clearOtherOrders and interactMenu.priorityOrderMode) end)
             end
             local params = { destination = { sector, { offset.x, offset.y, offset.z } } }
-            pcall(CreateOrder, ship64, AREA_ORDER_ID, params, false, false, interactMenu.priorityOrderMode, nil, nil, nil, true)
+            pcall(CreateOrder, ship64, orderid, params, false, false, interactMenu.priorityOrderMode, nil, nil, nil, true)
         end
     end
     finishAction()
@@ -259,26 +299,40 @@ end
 local function insertSalvageInArea()
     if not betaEnabled() or not areaClicked() then return end
     if type(interactMenu.insertInteractionContent) ~= "function" then return end
-    -- Only offered when a selected ship can take the order (Marek: no greyed row).
-    local ships = areaShips()
-    if #ships == 0 then return end
-    local iconText = ""
-    if type(interactMenu.orderIconText) == "function" then
-        local ok, result = pcall(interactMenu.orderIconText, AREA_ORDER_ID)
-        if ok and type(result) == "string" then iconText = result end
+    -- Each row only when a selected ship can take its order (Marek: no greyed row).
+    for _, row in ipairs({
+        { orderid = AREA_ORDER_ID, contenttype = AREA_CONTENT_TYPE, text = 938, fallback = "Riptide Salvage in Area" },
+        { orderid = ROUTINE_ORDER_ID, contenttype = ROUTINE_CONTENT_TYPE, text = 936, fallback = "Riptide Auto-Salvage" },
+    }) do
+        local able = 0
+        for _, ship64 in ipairs(areaShips(row.orderid)) do
+            -- The routine's <requires> lets every L/XL ship through: it also
+            -- needs salvage gear or building drones aboard.
+            local okDrones, drones = pcall(function() return tonumber(C.GetNumStoredUnits(ship64, "build", false)) or 0 end)
+            if row.orderid ~= ROUTINE_ORDER_ID or hasSalvageGear(ship64) or (okDrones and drones > 0) then
+                able = able + 1
+            end
+        end
+        if able > 0 then
+            local iconText = ""
+            if type(interactMenu.orderIconText) == "function" then
+                local ok, result = pcall(interactMenu.orderIconText, row.orderid)
+                if ok and type(result) == "string" then iconText = result end
+            end
+            sesInsert("selected_orders", {
+                type = row.contenttype,
+                text = iconText .. sesText(row.text, row.fallback),
+                script = function () return salvageInArea(row.orderid) end,
+                hidetarget = true,
+                active = true,
+                orderid = row.orderid,
+                prioritysupported = true,
+                helpOverlayID = "",
+                helpOverlayText = "",
+                helpOverlayHighlightOnly = true,
+            })
+        end
     end
-    sesInsert("selected_orders", {
-        type = AREA_CONTENT_TYPE,
-        text = iconText .. sesText(938, "Riptide Salvage in Area"),
-        script = salvageInArea,
-        hidetarget = true,
-        active = true,
-        orderid = AREA_ORDER_ID,
-        prioritysupported = true,
-        helpOverlayID = "",
-        helpOverlayText = "",
-        helpOverlayHighlightOnly = true,
-    })
 end
 
 -- L/XL update BETA gate (Extension Options, default off; MD checks it again).
@@ -492,12 +546,24 @@ end
 -- again, claims the wreck and spends the catalysts.
 local DRONE_ORDER_ID = "SESDroneDeconstruct"
 
+-- Dead stations and large hulks; MD (SES_Drone_Is_Station_Debris_V1 and
+-- global.$SES_Drone_Debris_Sizes) holds the exact list and checks again:
+-- the wreck of a destroyed station, or a vanilla env_debris L/XL/XXL hulk.
+local function isLargeDebrisMacro(macro)
+    return type(macro) == "string" and string.match(macro, "^env_debris_.+_x?x?l_%d+_macro$") ~= nil
+end
+
 local function droneWreck()
     if not interactMenu or not interactMenu.componentSlot or not interactMenu.componentSlot.component then return nil end
     local ok, object64 = pcall(componentID, interactMenu.componentSlot.component)
     if not ok or not object64 or object64 == 0 then return nil end
     if IsValidComponent and not IsValidComponent(object64) then return nil end
+    if C.IsComponentClass(object64, "recyclable") then
+        if isLargeDebrisMacro(GetComponentData(object64, "macro")) then return object64 end
+        return nil
+    end
     local iswreck, realclass = GetComponentData(object64, "iswreck", "realclassid")
+    if iswreck == true and Helper.isComponentClass(realclass, "station") then return object64 end
     if iswreck ~= true then return nil end
     local sized = false
     for _, class in ipairs({ "ship_s", "ship_m", "ship_l", "ship_xl" }) do
@@ -592,6 +658,7 @@ local function registerCallbacks()
     -- Before the menu first opens: its action lists are built from the sections.
     ensureGroups()
     if not ses.callbacksRegistered then
+        interactMenu.registerCallback("prepareSections_on_start", ensureOrdersSection, "ses_orders_section")
         interactMenu.registerCallback("prepareSections_on_end", insertSesOrders, "ses_salvage_wreck_order")
         ses.callbacksRegistered = true
     end

@@ -278,7 +278,7 @@
     <t id="934">La cible n'est pas une petite ou moyenne épave non revendiquée.</t>
     <t id="935">L'épave a été détruite par des tirs d'armes. Rien n'a été récupéré.</t>
     <t id="936">Récupération auto du Courant</t>
-    <t id="937">Récupère en boucle la petite ou moyenne épave non revendiquée la plus proche avec tous les lasers et tourelles de récupération du Courant à bord, dans la zone choisie ou, à défaut, dans le secteur du vaisseau&apos;s. Requiert un laser de récupération du Courant ou une tourelle de récupération du Courant.</t>
+    <t id="937">Repeatedly works the nearest unclaimed wreck in the chosen area or, without one, in the ship&apos;s sector. With Riptide salvage lasers or turrets it salvages small and medium wrecks; with building drones it deconstructs wrecks of any size and station debris (Avarice Beam Catalysts per wreck). Requires a Riptide Salvage Laser or Turret, or building drones on a large or extra-large ship.</t>
     <t id="938">Récupération du Courant dans la zone</t>
     <t id="939">Récupère chaque petite ou moyenne épave non revendiquée dans la zone spécifiée avec tous les lasers et tourelles de récupération du Courant à bord, en commençant par la plus proche. Requiert un laser de récupération du Courant ou une tourelle de récupération du Courant.</t>
     
@@ -381,7 +381,7 @@
     <t id="1179">Compilé à partir de déconstructions d'épaves L/XL. À livrer à Boso Ta avec les composants requis.</t>
     <t id="1188">Épaves L/XL déconstruites : %d / %d</t>
     <t id="1189">Déconstruisez des épaves L/XL construites par ce fabricant avec un vaisseau transportant des drones de construction. Une épave XL compte double.</t>
-    <t id="1282">Épave L/XL enregistrée pour %s : %d / %d</t>
+    <t id="1282">Épave L/XL enregistrée pour %s : %s / %s</t>
     <t id="1283">seuls les vaisseaux transportant des drones de réparation peuvent rééquiper des vaisseaux L/XL.</t>
     <t id="1284">Rééquipement planifié</t>
     <t id="1285">Ordonner le rééquipement</t>
@@ -402,6 +402,8 @@
     <t id="1301">le vaisseau cible a quitté sa position d'attente de rééquipement.</t>
     <t id="1302">GalNet - Les équipes de récupération transforment les drones de vaisseaux en chantiers de rééquipement</t>
     <t id="1303">Les clans pirates et les ferrailleurs indépendants des systèmes connus ont trouvé un nouvel usage aux machines les plus ordinaires à bord d'un vaisseau capital : ses drones.\n\nLes enquêteurs portuaires rapportent que les catalyseurs volatils d'Avarice, autrefois uniquement transportés par des équipes en combinaison EVA, sont désormais directement injectés dans des équipements de drones standard. Chargés de catalyseurs de faisceau d'Avarice, les drones de construction d'un vaisseau seraient capables de démanteler des épaves de toute taille pour en extraire les matériaux, y compris des coques capitales qui mobilisaient autrefois une équipe de chantier pendant des semaines. Les drones de réparation chargés de catalyseurs de soudure d'Avarice vont encore plus loin, retirant des pièces d'un vaisseau et installant des éléments récupérés en plein espace, du chasseur léger au destroyer. Le vaisseau traité maintient simplement sa position jusqu'à ce que les drones aient terminé.\n\nLes équipements de classe capitale, notent les enquêteurs, survivent rarement en un seul morceau dans une épave. Cela a simplement renvoyé les équipages à leurs établis de fabrication, où le métal récupéré et les recherches volées se transforment en supports L et XL qu'aucun chantier naval ne leur a jamais vendus.\n\nUn porte-parole du consortium des chantiers navals indépendants s'est montré direct face à cette évolution.\n\n&quot;Nous avions prévenu tout le monde au sujet des équipes en combinaison pressurisée. Désormais, n'importe quel capitaine doté d'une baie de drones et d'un revendeur véreux dispose d'un chantier naval partout où il décide de se garer. Sans cale sèche, sans licence, sans facture.&quot;\n\nLes revendeurs, de leur côté, indiquent que les catalyseurs ne se sont jamais aussi bien vendus.\n\nRalen Voss\nCorrespondant aux affaires industrielles, GalNet</t>
+    <t id="1304">SES Orders</t>
+    <t id="1305">No building drones aboard. Fit building drones to deconstruct wrecks.</t>
     <t id="1190">Permet la fabrication d'équipements récupérés auprès de ce fabricant.</t>
     <t id="1191">Compilé à partir de démontages d'équipements récupérés. À livrer à Boso Ta avec les composants requis.</t>
     <t id="1192">Schémas techniques livrés à Boso Ta</t>
@@ -411,7 +413,7 @@
     <t id="1196">Remettre $AMOUNT$ $WARE$</t>
     <t id="1197">Vous ne transportez pas les objets requis.</t>
     <t id="1198">Boso Ta n'est pas encore à votre QG. Cette recherche attendra les schémas techniques.</t>
-    <t id="1199">%s terminé : %d plans décodés pour la Fabrication.</t>
+    <t id="1199">%s terminé : %s plans décodés pour la Fabrication.</t>
     <t id="1200">Recherche lancée. Livrez les objets à Boso Ta à votre QG.</t>
     <t id="1201">Recherche en cours à votre QG.</t>
     <t id="1202">Utilisez un établi pour fabriquer. La fabrication reste disponible tant que vous demeurez dans cette pièce.</t>

@@ -55,10 +55,14 @@
         <return/>
       </do_if>
 
-      <do_if value="this.sector != $destination.{1} or this.assignedcontrolled.distanceto.{$destination} gt 10km">
+      <!-- Only the sector has to be reached: the wreck search covers the area and
+           Salvage Wreck flies to each wreck. Flying to the exact centre kept the
+           ship circling for minutes next to a station (2026-12-22). -->
+      <do_if value="this.sector != $destination.{1}">
         <run_script name="'move.generic'" result="$movesuccess">
           <param name="destination" value="$destination.{1}"/>
           <param name="position" value="$destination.{2}"/>
+          <param name="endintargetsector" value="true"/>
           <param name="debugchance" value="$debugchance"/>
         </run_script>
         <do_if value="not $movesuccess">

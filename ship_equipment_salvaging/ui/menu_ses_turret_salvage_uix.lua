@@ -5,7 +5,7 @@
 
 local ffi = require("ffi")
 local C = ffi.C
-local version = "v510"
+local version = "v511"
 local callbackID = "ship_equipment_salvaging_mining_turrets"
 local loggedConflicts = {}
 

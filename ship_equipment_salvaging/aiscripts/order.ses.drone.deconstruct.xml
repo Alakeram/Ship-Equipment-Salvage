@@ -48,7 +48,7 @@
         <resume label="finish"/>
       </do_if>
       <set_value name="$approaches" exact="0"/>
-      <set_value name="$visual" exact="false"/>
+      <set_value name="$native" exact="null"/>
 
       <label name="approach"/>
       <!-- The work site is the closest wreck that is still being worked. -->
@@ -63,8 +63,12 @@
       </do_if>
       <!-- Close enough = inside MD's work range (with margin); a fixed 1500 m
            was never reached at XL carrier wrecks (MCP run 55). -->
-      <set_value name="$closeenough" exact="(if @global.$SES_Drone_Settings.$range then global.$SES_Drone_Settings.$range else 3km) * 0.8"/>
-      <do_if value="$ship.sector != $site.sector or $ship.bboxdistanceto.{$site} gt $closeenough">
+      <!-- After two tries anywhere inside MD's work range will do: v5.10 failed
+           XL builders parked 2.6-2.8 km away (player report, 2026-12-22). -->
+      <set_value name="$closeenough" exact="(if @global.$SES_Drone_Settings.$range then global.$SES_Drone_Settings.$range else 3km) * (if $approaches lt 2 then 0.8 else 1.0)"/>
+      <!-- In range as MD's tick: measured from the ship's hull to the bounding
+           box, or to the centre plus half the size for large debris. -->
+      <do_if value="$ship.sector != $site.sector or ($ship.bboxdistanceto.{$site} gt $closeenough + $ship.size * 0.5 and $ship.distanceto.{$site} gt $closeenough + ($ship.size + $site.size) * 0.5)">
         <set_value name="$approaches" operation="add"/>
         <debug_text text="'[SES][DRONE] %s approach %s to %s size=%s bboxdist=%s limit=%s'.[$ship, $approaches, $site, $site.size, $ship.bboxdistanceto.{$site}, $closeenough]" chance="$log"/>
         <do_if value="$approaches gt 5">
@@ -74,10 +78,9 @@
           </do_if>
           <resume label="finish"/>
         </do_if>
-        <run_script name="'move.generic'" result="$movesuccess">
-          <param name="destination" value="$site"/>
-          <param name="position" value="position.[0m, 0m, -([$site.size * 0.5, 200m].max + $ship.size)]"/>
-          <param name="allowwreck" value="true"/>
+        <run_script name="'ses.approach.wreck'" result="$movesuccess">
+          <param name="target" value="$site"/>
+          <param name="neardist" value="[$site.size * 0.5, 200m].max + $ship.size"/>
           <param name="debugchance" value="$debugchance"/>
         </run_script>
         <do_if value="not $movesuccess">
@@ -90,24 +93,38 @@
       </do_if>
       <stop_moving object="$ship"/>
 
+      <!-- Native drones (Marek, 2026-12-20): the engine's own dismantling, as a
+           vanilla compactor (order.salvage.crush), flies the ship's building
+           drones to the wreck. SES still owns time, pay-out and removal; the
+           dismantling is stopped when SES's work on the wreck ends. Only for
+           wrecks the engine can dismantle and that MD claimed for dismantling,
+           and only by compactors: the engine refuses other ships (MCP run 71). -->
+      <do_if value="not @$native and $ship.type == shiptype.compactor and @$site.canbedismantled and @global.$SES_Drone_Jobs.{$ship}.$wrecks.{$site}.$claim == 'dismantle' and $ship.units.{unitcategory.build}.count">
+        <start_dismantling object="$ship" wreck="$site"/>
+        <do_if value="@$site.dismantlingobject == $ship">
+          <set_value name="$native" exact="$site"/>
+          <set_value name="global.$SES_Drone_Jobs.{$ship}.$wrecks.{$site}.$native" exact="true"/>
+        </do_if>
+        <debug_text text="'[SES][DRONE] %s native dismantling of %s started=%s type=%s'.[$ship, $site, $native == $site, $ship.type]" chance="$log"/>
+      </do_if>
+
       <label name="work"/>
       <!-- Work ticks. MD credits only wrecks within work range of the ship and
            removes finished, lost or vanished wrecks from the job. -->
       <set_value name="$working" exact="true"/>
       <do_while value="$working">
-        <do_if value="this.attention ge attention.visible">
-          <do_if value="not $visual">
-            <set_value name="$visual" exact="true"/>
-          </do_if>
-          <signal_objects object="player.galaxy" param="'SES_Drone_Salvage'" param2="table[$ship = $ship, $event = 'visual']"/>
-        </do_if>
-        <do_elseif value="$visual">
-          <set_value name="$visual" exact="false"/>
-          <signal_objects object="player.galaxy" param="'SES_Drone_Salvage'" param2="table[$ship = $ship, $event = 'visual_off']"/>
-        </do_elseif>
         <wait exact="5s"/>
         <signal_objects object="player.galaxy" param="'SES_Drone_Salvage'" param2="table[$ship = $ship, $event = 'tick']"/>
         <wait exact="200ms"/>
+        <!-- SES's work on the natively dismantled wreck ended: recall the drones. -->
+        <do_if value="@$native and not @global.$SES_Drone_Jobs.{$ship}.$wrecks.{$native}">
+          <abort_dismantling object="$ship"/>
+          <detach_from_masstraffic object="$ship" wait="false">
+            <interrupt_after_time time="1s"/>
+          </detach_from_masstraffic>
+          <debug_text text="'[SES][DRONE] %s native dismantling of %s stopped'.[$ship, $native]" chance="$log"/>
+          <set_value name="$native" exact="null"/>
+        </do_if>
         <do_if value="not @global.$SES_Drone_Jobs.{$ship}.$wrecks.keys.count">
           <set_value name="$working" exact="false"/>
         </do_if>
@@ -123,6 +140,13 @@
       </do_if>
 
       <label name="finish"/>
+      <do_if value="@$native">
+        <abort_dismantling object="$ship"/>
+        <detach_from_masstraffic object="$ship" wait="false">
+          <interrupt_after_time time="1s"/>
+        </detach_from_masstraffic>
+        <set_value name="$native" exact="null"/>
+      </do_if>
       <signal_objects object="player.galaxy" param="'SES_Drone_Salvage'" param2="table[$ship = $ship, $event = 'end']"/>
       <wait exact="200ms"/>
     </actions>
@@ -130,6 +154,8 @@
   <!-- Cancelled by the player or replaced by another order: MD stops every
        wreck of the job, pays the progress so far and releases the claims. -->
   <on_abort>
+    <!-- No detach here: it blocks (vanilla order.salvage.crush). MD stops the
+         engine's dismantling and releases the claims. -->
     <signal_objects object="player.galaxy" param="'SES_Drone_Salvage'" param2="table[$ship = this.assignedcontrolled, $event = 'abort']"/>
   </on_abort>
 </aiscript>

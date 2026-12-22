@@ -9,12 +9,13 @@
        Minimal collision with vanilla:
        - Each wreck is claimed with the vanilla salvage claim
          (assign_dismantling_target). Vanilla tugs and compactors skip claimed
-         wrecks (MCP run 48). start_dismantling is never called.
+         wrecks (MCP run 48). Only compactors call
+         start_dismantling, for the visible drones; SES ends it.
        - A compactor told to crush the wreck directly wins the claim. We get
          event_object_salvage_claim_lost and stop that wreck.
-       - The drones never leave the bay, so vanilla drone behaviour, restock
-         and losses are untouched. Cosmetic drones fly only while the player
-         can see the work.
+       - Compactors show the engine's own dismantling with their building
+         drones (order.ses.drone.deconstruct). Other ships' drones stay in the
+         bay.
 
        Rules (Marek, 2026-10-19):
        - Several S/M wrecks can be worked at once, but an L/XL wreck is worked
@@ -44,8 +45,52 @@
           $metal = table[$s = [4, 6], $m = [10, 14], $l = [30, 40], $xl = [80, 100]],
           $gradecap = table[$s = 8, $m = 20, $l = 40, $xl = 80],
           $range = 3km,
-          $maxtick = 15s,
-          $fxdrones = 4
+          $maxtick = 15s
+        ]" />
+        <!-- Large recyclable hulks (vanilla env_debris L/XL/XXL) and their pay-out
+             size; read by MD and by order.ses.salvage.routine. -->
+        <set_value name="global.$SES_Drone_Debris_Sizes" exact="table[
+          {macro.env_debris_debris_l_01_macro} = 'l',
+          {macro.env_debris_debris_l_02_macro} = 'l',
+          {macro.env_debris_debris_xl_01_macro} = 'xl',
+          {macro.env_debris_debris_xl_02_macro} = 'xl',
+          {macro.env_debris_debris_xl_03_macro} = 'xl',
+          {macro.env_debris_debris_xl_04_macro} = 'xl',
+          {macro.env_debris_debris_xl_05_macro} = 'xl',
+          {macro.env_debris_debris_xl_06_macro} = 'xl',
+          {macro.env_debris_debris_xl_07_macro} = 'xl',
+          {macro.env_debris_debris_xl_08_macro} = 'xl',
+          {macro.env_debris_paranid_l_01_macro} = 'l',
+          {macro.env_debris_paranid_xl_01_macro} = 'xl',
+          {macro.env_debris_paranid_xl_02_macro} = 'xl',
+          {macro.env_debris_paranid_xl_03_macro} = 'xl',
+          {macro.env_debris_paranid_xl_04_macro} = 'xl',
+          {macro.env_debris_split_xl_01_macro} = 'xl',
+          {macro.env_debris_split_xl_02_macro} = 'xl',
+          {macro.env_debris_split_xl_03_macro} = 'xl',
+          {macro.env_debris_split_xl_04_macro} = 'xl',
+          {macro.env_debris_station_l_01_macro} = 'l',
+          {macro.env_debris_station_l_02_macro} = 'l',
+          {macro.env_debris_station_l_03_macro} = 'l',
+          {macro.env_debris_station_l_04_macro} = 'l',
+          {macro.env_debris_station_l_05_macro} = 'l',
+          {macro.env_debris_station_l_06_macro} = 'l',
+          {macro.env_debris_teladi_xl_01_macro} = 'xl',
+          {macro.env_debris_teladi_xl_02_macro} = 'xl',
+          {macro.env_debris_teladi_xl_03_macro} = 'xl',
+          {macro.env_debris_teladi_xl_04_macro} = 'xl',
+          {macro.env_debris_xenon_l_01_macro} = 'l',
+          {macro.env_debris_xenon_l_02_macro} = 'l',
+          {macro.env_debris_xenon_l_03_macro} = 'l',
+          {macro.env_debris_xenon_xl_01_macro} = 'xl',
+          {macro.env_debris_xenon_xl_02_macro} = 'xl',
+          {macro.env_debris_xenon_xl_03_macro} = 'xl',
+          {macro.env_debris_xenon_xl_04_macro} = 'xl',
+          {macro.env_debris_xenon_xl_05_macro} = 'xl',
+          {macro.env_debris_xenon_xl_06_macro} = 'xl',
+          {macro.env_debris_xenon_xl_07_macro} = 'xl',
+          {macro.env_debris_xenon_xxl_01_macro} = 'xl',
+          {macro.env_debris_xenon_xxl_02_macro} = 'xl'
         ]" />
         <!-- First run in an existing save starts after event_game_loaded. -->
         <set_value name="player.entity.$SES_LXL_Salvage_Beta_Enabled" exact="if @global.$SES_LXL_Salvage_Beta_Enabled then true else false" />
@@ -101,8 +146,52 @@
               $metal = table[$s = [4, 6], $m = [10, 14], $l = [30, 40], $xl = [80, 100]],
               $gradecap = table[$s = 8, $m = 20, $l = 40, $xl = 80],
               $range = 3km,
-              $maxtick = 15s,
-              $fxdrones = 4
+              $maxtick = 15s
+            ]" />
+            <!-- Large recyclable hulks (vanilla env_debris L/XL/XXL) and their pay-out
+                 size; read by MD and by order.ses.salvage.routine. -->
+            <set_value name="global.$SES_Drone_Debris_Sizes" exact="table[
+              {macro.env_debris_debris_l_01_macro} = 'l',
+              {macro.env_debris_debris_l_02_macro} = 'l',
+              {macro.env_debris_debris_xl_01_macro} = 'xl',
+              {macro.env_debris_debris_xl_02_macro} = 'xl',
+              {macro.env_debris_debris_xl_03_macro} = 'xl',
+              {macro.env_debris_debris_xl_04_macro} = 'xl',
+              {macro.env_debris_debris_xl_05_macro} = 'xl',
+              {macro.env_debris_debris_xl_06_macro} = 'xl',
+              {macro.env_debris_debris_xl_07_macro} = 'xl',
+              {macro.env_debris_debris_xl_08_macro} = 'xl',
+              {macro.env_debris_paranid_l_01_macro} = 'l',
+              {macro.env_debris_paranid_xl_01_macro} = 'xl',
+              {macro.env_debris_paranid_xl_02_macro} = 'xl',
+              {macro.env_debris_paranid_xl_03_macro} = 'xl',
+              {macro.env_debris_paranid_xl_04_macro} = 'xl',
+              {macro.env_debris_split_xl_01_macro} = 'xl',
+              {macro.env_debris_split_xl_02_macro} = 'xl',
+              {macro.env_debris_split_xl_03_macro} = 'xl',
+              {macro.env_debris_split_xl_04_macro} = 'xl',
+              {macro.env_debris_station_l_01_macro} = 'l',
+              {macro.env_debris_station_l_02_macro} = 'l',
+              {macro.env_debris_station_l_03_macro} = 'l',
+              {macro.env_debris_station_l_04_macro} = 'l',
+              {macro.env_debris_station_l_05_macro} = 'l',
+              {macro.env_debris_station_l_06_macro} = 'l',
+              {macro.env_debris_teladi_xl_01_macro} = 'xl',
+              {macro.env_debris_teladi_xl_02_macro} = 'xl',
+              {macro.env_debris_teladi_xl_03_macro} = 'xl',
+              {macro.env_debris_teladi_xl_04_macro} = 'xl',
+              {macro.env_debris_xenon_l_01_macro} = 'l',
+              {macro.env_debris_xenon_l_02_macro} = 'l',
+              {macro.env_debris_xenon_l_03_macro} = 'l',
+              {macro.env_debris_xenon_xl_01_macro} = 'xl',
+              {macro.env_debris_xenon_xl_02_macro} = 'xl',
+              {macro.env_debris_xenon_xl_03_macro} = 'xl',
+              {macro.env_debris_xenon_xl_04_macro} = 'xl',
+              {macro.env_debris_xenon_xl_05_macro} = 'xl',
+              {macro.env_debris_xenon_xl_06_macro} = 'xl',
+              {macro.env_debris_xenon_xl_07_macro} = 'xl',
+              {macro.env_debris_xenon_xxl_01_macro} = 'xl',
+              {macro.env_debris_xenon_xxl_02_macro} = 'xl'
             ]" />
             <!-- A job whose ship no longer runs the order (lost, sold, order
                  replaced while the script was off) is stopped. Cosmetic drones
@@ -159,7 +248,7 @@
                   <set_value name="$Merged" exact="false" />
                   <debug_text chance="if @global.$SES_Debug_Log_Chance then global.$SES_Debug_Log_Chance else 0" text="'[SES][DRONE] Menu ship=%s order=%s jobwrecks=%s sector=%s dist=%s'.[$Ship, @$Ship.order.id, @$Job.$wrecks.keys.count, $Ship.sector == $Wreck.sector, $Ship.bboxdistanceto.{$Wreck}]" />
                   <do_if value="@$Ship.order.id == 'SESDroneDeconstruct' and @$Job.$wrecks.keys.count">
-                    <do_if value="$Ship.sector == $Wreck.sector and $Ship.bboxdistanceto.{$Wreck} le global.$SES_Drone_Settings.$range">
+                    <do_if value="$Ship.sector == $Wreck.sector and ($Ship.bboxdistanceto.{$Wreck} le global.$SES_Drone_Settings.$range + $Ship.size * 0.5 or $Ship.distanceto.{$Wreck} le global.$SES_Drone_Settings.$range + ($Ship.size + $Wreck.size) * 0.5)">
                       <run_actions ref="SES_Drone_Add_V1" result="$Problem">
                         <param name="Ship" value="$Ship" />
                         <param name="Wreck" value="$Wreck" />
@@ -191,7 +280,7 @@
           </actions>
         </cue>
 
-        <!-- Order events: start, tick, visual, visual_off, end, abort. -->
+        <!-- Order events: start, tick, end, abort. -->
         <cue name="SES_Drone_Signal_V1" instantiate="true">
           <conditions>
             <event_object_signalled object="player.galaxy" param="'SES_Drone_Salvage'" />
@@ -210,16 +299,6 @@
                 <param name="Ship" value="$Ship" />
               </run_actions>
             </do_elseif>
-            <do_elseif value="$Event == 'visual'">
-              <run_actions ref="SES_Drone_Fx_V1">
-                <param name="Ship" value="$Ship" />
-              </run_actions>
-            </do_elseif>
-            <do_elseif value="$Event == 'visual_off'">
-              <run_actions ref="SES_Drone_Fx_Clear_V1">
-                <param name="Ship" value="$Ship" />
-              </run_actions>
-            </do_elseif>
             <do_elseif value="$Event == 'end' or $Event == 'abort'">
               <run_actions ref="SES_Drone_Fx_Clear_V1">
                 <param name="Ship" value="$Ship" />
@@ -229,7 +308,7 @@
                 <param name="Reason" value="0" />
               </run_actions>
             </do_elseif>
-            <debug_text chance="if @global.$SES_Debug_Log_Chance and $Event != 'tick' and $Event != 'visual' then global.$SES_Debug_Log_Chance else 0" text="'[SES][DRONE] Signal ship=%s event=%s wreck=%s problem=%s'.[$Ship, $Event, @event.param2.$wreck, @$Problem]" />
+            <debug_text chance="if @global.$SES_Debug_Log_Chance and $Event != 'tick' then global.$SES_Debug_Log_Chance else 0" text="'[SES][DRONE] Signal ship=%s event=%s wreck=%s problem=%s'.[$Ship, $Event, @event.param2.$wreck, @$Problem]" />
           </actions>
         </cue>
 
@@ -259,11 +338,39 @@
     <library name="SES_Drone_Size_V1" purpose="run_actions">
       <params><param name="Wreck" /></params>
       <actions>
-        <set_value name="$SizeResult" exact="null" />
+        <run_actions ref="SES_Drone_Is_Station_Debris_V1" result="$SizeResult">
+          <param name="Wreck" value="$Wreck" />
+        </run_actions>
+        <do_if value="$SizeResult">
+          <return value="$SizeResult" />
+        </do_if>
         <do_if value="@$Wreck.exists and @$Wreck.iswreck and not @$Wreck.isunit and not @$Wreck.isdeployable">
           <set_value name="$SizeResult" exact="if $Wreck.isrealclass.ship_xl then 'xl' else if $Wreck.isrealclass.ship_l then 'l' else if $Wreck.isrealclass.ship_m then 'm' else if $Wreck.isrealclass.ship_s then 's' else null" />
         </do_if>
         <return value="$SizeResult" />
+      </actions>
+    </library>
+
+    <!-- Dead stations and hulks: the wreck of a destroyed station (pays as
+         XL) and the large vanilla recyclable hulks in
+         global.$SES_Drone_Debris_Sizes (L or XL). Returns 'l', 'xl' or null.
+         They carry no gradeable equipment and no maker: no grade salvage and
+         no research credit. Wrecked modules of a living station are never
+         targets (Marek: debris only). Station debris pays the L/XL wreck table
+         (Marek, 2026-12-06). -->
+    <library name="SES_Drone_Is_Station_Debris_V1" purpose="run_actions">
+      <params><param name="Wreck" /></params>
+      <actions>
+        <do_if value="not @$Wreck.exists">
+          <return value="null" />
+        </do_if>
+        <do_if value="@$Wreck.iswreck and @$Wreck.isrealclass.station">
+          <return value="'xl'" />
+        </do_if>
+        <do_if value="@$Wreck.isclass.recyclable">
+          <return value="@global.$SES_Drone_Debris_Sizes.{$Wreck.macro}" />
+        </do_if>
+        <return value="null" />
       </actions>
     </library>
 
@@ -288,6 +395,9 @@
         </run_actions>
         <run_actions ref="SES_Drone_Count_V1" result="$AddDrones">
           <param name="Ship" value="$Ship" />
+        </run_actions>
+        <run_actions ref="SES_Drone_Is_Station_Debris_V1" result="$AddDebris">
+          <param name="Wreck" value="$Wreck" />
         </run_actions>
         <set_value name="$AddJob" exact="@global.$SES_Drone_Jobs.{$Ship}" />
         <set_value name="$AddProblem" exact="0" />
@@ -341,7 +451,8 @@
             <do_if value="@$Wreck.salvageclaimants.indexof.{$Ship}">
               <set_value name="$AddClaim" exact="'tow'" />
             </do_if>
-            <do_elseif value="$AddSize == 'l' or $AddSize == 'xl'">
+            <!-- Station debris may run without a claim, like an S/M wreck. -->
+            <do_elseif value="($AddSize == 'l' or $AddSize == 'xl') and not $AddDebris">
               <set_value name="$AddProblem" exact="1277" />
             </do_elseif>
           </do_else>
@@ -349,7 +460,9 @@
 
         <do_if value="$AddProblem == 0">
           <remove_inventory entity="player.entity" ware="ware.ses_avarice_beam_catalyst" exact="$AddCost" />
-          <set_wreck_persistence object="$Wreck" persistent="true" />
+          <do_if value="@$Wreck.iswreck">
+            <set_wreck_persistence object="$Wreck" persistent="true" />
+          </do_if>
           <do_if value="not $AddJob">
             <set_value name="global.$SES_Drone_Jobs.{$Ship}" exact="table[$wrecks = table[], $lasttick = player.age, $exclusive = false, $inrange = true, $fx = []]" />
           </do_if>
@@ -360,7 +473,8 @@
             $cost = $AddCost,
             $started = player.age,
             $name = $Wreck.knownname,
-            $claim = $AddClaim
+            $claim = $AddClaim,
+            $debris = $AddDebris
           ]" />
           <do_if value="$AddSize == 'l' or $AddSize == 'xl'">
             <set_value name="global.$SES_Drone_Jobs.{$Ship}.$exclusive" exact="true" />
@@ -401,15 +515,20 @@
         <!-- Drop vanished wrecks and wrecks someone else took over. -->
         <set_value name="$TickInRange" exact="[]" />
         <do_for_each name="$TickWreck" in="$TickJob.$wrecks.keys.list">
+          <!-- Once the engine dismantles for us (native drones) the ship is the
+               wreck's dismantlingobject and no longer in salvageclaimants: still
+               ours (MCP run 2026-12-20 stopped it as "taken over").
+               A wreck the engine dismantled for us that vanished
+               was taken apart by our ship: paid as done. -->
           <do_if value="not @$TickWreck.exists">
             <run_actions ref="SES_Drone_Release_V1">
               <param name="Ship" value="$Ship" />
               <param name="Wreck" value="$TickWreck" />
-              <param name="Mode" value="'gone'" />
+              <param name="Mode" value="if @$TickJob.$wrecks.{$TickWreck}.$native then 'done' else 'gone'" />
               <param name="Reason" value="0" />
             </run_actions>
           </do_if>
-          <do_elseif value="(@$TickWreck.tugship and $TickWreck.tugship != $Ship) or (@$TickWreck.dismantlingobject and $TickWreck.dismantlingobject != $Ship) or (if @$TickJob.$wrecks.{$TickWreck}.$claim == 'none' then @$TickWreck.salvageclaimants.count gt 0 else not @$TickWreck.salvageclaimants.indexof.{$Ship})">
+          <do_elseif value="(@$TickWreck.tugship and $TickWreck.tugship != $Ship) or (@$TickWreck.dismantlingobject and $TickWreck.dismantlingobject != $Ship) or (if @$TickJob.$wrecks.{$TickWreck}.$claim == 'none' then @$TickWreck.salvageclaimants.count gt 0 else (not @$TickWreck.salvageclaimants.indexof.{$Ship} and @$TickWreck.dismantlingobject != $Ship))">
             <run_actions ref="SES_Drone_Release_V1">
               <param name="Ship" value="$Ship" />
               <param name="Wreck" value="$TickWreck" />
@@ -417,7 +536,12 @@
               <param name="Reason" value="1280" />
             </run_actions>
           </do_elseif>
-          <do_elseif value="$Ship.sector == $TickWreck.sector and $Ship.bboxdistanceto.{$TickWreck} le global.$SES_Drone_Settings.$range">
+          <!-- In range: the work range is measured from the ship's hull (half its
+               size added: distances start at its centre, and a 1.4 km scrapper
+               stopped 2.6 km from a hulk's box, MCP run 2026-12-20), to the
+               wreck's bounding box or, for large debris whose box sits off its
+               position, to its centre plus half its size. -->
+          <do_elseif value="$Ship.sector == $TickWreck.sector and ($Ship.bboxdistanceto.{$TickWreck} le global.$SES_Drone_Settings.$range + $Ship.size * 0.5 or $Ship.distanceto.{$TickWreck} le global.$SES_Drone_Settings.$range + ($Ship.size + $TickWreck.size) * 0.5)">
             <append_to_list name="$TickInRange" exact="$TickWreck" />
           </do_elseif>
         </do_for_each>
@@ -440,7 +564,7 @@
         <do_if value="@global.$SES_Drone_Jobs.{$Ship}">
           <set_value name="$TickAnyInRange" exact="false" />
           <do_for_each name="$TickWreck" in="global.$SES_Drone_Jobs.{$Ship}.$wrecks.keys.list">
-            <do_if value="@$TickWreck.exists and $Ship.sector == $TickWreck.sector and $Ship.bboxdistanceto.{$TickWreck} le global.$SES_Drone_Settings.$range">
+            <do_if value="@$TickWreck.exists and $Ship.sector == $TickWreck.sector and ($Ship.bboxdistanceto.{$TickWreck} le global.$SES_Drone_Settings.$range + $Ship.size * 0.5 or $Ship.distanceto.{$TickWreck} le global.$SES_Drone_Settings.$range + ($Ship.size + $TickWreck.size) * 0.5)">
               <set_value name="$TickAnyInRange" exact="true" />
             </do_if>
           </do_for_each>
@@ -484,14 +608,19 @@
           </do_if>
         </do_if>
 
-        <do_if value="$Mode == 'done' and @$Wreck.exists">
+        <do_if value="$Mode == 'done'">
           <!-- Grade salvage from the equipment still on the wreck, and core
-               fragments. Never intact equipment. -->
-          <run_actions ref="md.SES_Salvage_Materials.SES_Grade_Salvage_Award_V1" result="$RelGrade">
-            <param name="Target" value="$Wreck" />
-            <param name="Recipient" value="$RelRecipient" />
-            <param name="Cap" value="global.$SES_Drone_Settings.$gradecap.{$RelKey}" />
-          </run_actions>
+               fragments. Never intact equipment. A wreck the engine finished
+               dismantling first is gone: fragments only. -->
+          <set_value name="$RelGrade" exact="null" />
+          <!-- Station debris carries no equipment to grade. -->
+          <do_if value="not @$RelRecord.$debris and @$Wreck.exists">
+            <run_actions ref="md.SES_Salvage_Materials.SES_Grade_Salvage_Award_V1" result="$RelGrade">
+              <param name="Target" value="$Wreck" />
+              <param name="Recipient" value="$RelRecipient" />
+              <param name="Cap" value="global.$SES_Drone_Settings.$gradecap.{$RelKey}" />
+            </run_actions>
+          </do_if>
           <do_if value="$RelGrade">
             <set_value name="$RelSummary" exact="$RelSummary + (if $RelSummary == '' then '' else ', ') + $RelGrade" />
           </do_if>
@@ -508,7 +637,8 @@
             <set_value name="$RelSummary" exact="$RelSummary + (if $RelSummary == '' then '' else ', ') + '%s x %s'.[$RelFragments, ware.ses_functional_core_fragment.name]" />
           </do_if>
           <!-- L/XL wrecks count as teardowns for the maker's L/XL research. -->
-          <do_if value="$RelRecord.$size == 'l' or $RelRecord.$size == 'xl'">
+          <!-- Station debris has no maker: no research credit (open decision). -->
+          <do_if value="($RelRecord.$size == 'l' or $RelRecord.$size == 'xl') and not @$RelRecord.$debris and @$Wreck.exists">
             <run_actions ref="md.SES_Systems_Research.SES_Systems_LXL_Wreck_Credit_V1">
               <param name="Wreck" value="$Wreck" />
               <param name="Size" value="$RelRecord.$size" />
@@ -518,7 +648,7 @@
 
         <!-- Release the claim and the persistence; a finished wreck is removed. -->
         <do_if value="@$Wreck.exists">
-          <do_if value="@$Wreck.salvageclaimants.indexof.{$Ship}">
+          <do_if value="@$Wreck.salvageclaimants.indexof.{$Ship} or @$Wreck.dismantlingobject == $Ship">
             <do_if value="$RelRecord.$claim == 'tow'">
               <clear_tow_target ship="$Ship" object="$Wreck" />
             </do_if>
@@ -529,9 +659,9 @@
           <do_if value="$Mode == 'done'">
             <destroy_object object="$Wreck" explosion="false" />
           </do_if>
-          <do_else>
+          <do_elseif value="@$Wreck.iswreck">
             <set_wreck_persistence object="$Wreck" persistent="false" />
-          </do_else>
+          </do_elseif>
         </do_if>
         <remove_value name="global.$SES_Drone_Jobs.{$Ship}.$wrecks.{$Wreck}" />
         <remove_value name="global.$SES_Drone_Wreck_Owner.{$Wreck}" />
@@ -566,6 +696,14 @@
       <actions>
         <set_value name="$StopJob" exact="@global.$SES_Drone_Jobs.{$Ship}" />
         <do_if value="$StopJob">
+          <!-- Order cancelled during the engine's dismantling: without this the
+               drones stayed out (MCP run 73). The order's own finish aborts
+               before it gets here. -->
+          <do_for_each name="$StopWreck" in="$StopJob.$wrecks.keys.list">
+            <do_if value="@$StopWreck.dismantlingobject == $Ship and @$Ship.isoperational">
+              <abort_dismantling object="$Ship" />
+            </do_if>
+          </do_for_each>
           <do_for_each name="$StopWreck" in="$StopJob.$wrecks.keys.list">
             <run_actions ref="SES_Drone_Release_V1">
               <param name="Ship" value="$Ship" />
@@ -585,70 +723,7 @@
       </actions>
     </library>
 
-    <!-- Cosmetic building drones while the player can see the work. They fly
-         from the ship to points on the wrecks in range and change point now and
-         then. They never affect the result and are removed when the player
-         looks away, the job ends or the game is loaded. -->
-    <library name="SES_Drone_Fx_V1" purpose="run_actions">
-      <params><param name="Ship" /></params>
-      <actions>
-        <set_value name="$FxJob" exact="@global.$SES_Drone_Jobs.{$Ship}" />
-        <do_if value="not $FxJob or not @$Ship.isoperational">
-          <return />
-        </do_if>
-        <set_value name="$FxWrecks" exact="[]" />
-        <do_for_each name="$FxWreck" in="$FxJob.$wrecks.keys.list">
-          <do_if value="@$FxWreck.exists and $Ship.sector == $FxWreck.sector and $Ship.bboxdistanceto.{$FxWreck} le global.$SES_Drone_Settings.$range">
-            <append_to_list name="$FxWrecks" exact="$FxWreck" />
-          </do_if>
-        </do_for_each>
-        <do_if value="not $FxWrecks.count">
-          <return />
-        </do_if>
-        <run_actions ref="SES_Drone_Count_V1" result="$FxCount">
-          <param name="Ship" value="$Ship" />
-        </run_actions>
-        <set_value name="$FxWanted" exact="[$FxCount, global.$SES_Drone_Settings.$fxdrones].min" />
-        <set_value name="$FxList" exact="[]" />
-        <do_for_each name="$FxDrone" in="if @$FxJob.$fx then $FxJob.$fx else []">
-          <do_if value="@$FxDrone.exists">
-            <append_to_list name="$FxList" exact="$FxDrone" />
-          </do_if>
-        </do_for_each>
-        <do_while value="$FxList.count lt $FxWanted">
-          <create_ship name="$FxNew" macro="macro.ship_gen_xs_buildingdrone_01_a_macro" sector="$Ship.sector" capturable="false" commandeerable="false">
-            <owner exact="faction.player" overridenpc="true" />
-            <pilot><select race="race.argon" tags="tag.aipilot" /></pilot>
-            <safepos object="$Ship" radius="[$Ship.size * 0.5, 30m].max" />
-          </create_ship>
-          <do_if value="@$FxNew.exists">
-            <append_to_list name="$FxList" exact="$FxNew" />
-          </do_if>
-          <do_else>
-            <!-- The engine refused the drone: no cosmetic drones this time. -->
-            <set_value name="$FxWanted" exact="$FxList.count" />
-          </do_else>
-          <remove_value name="$FxNew" />
-        </do_while>
-        <!-- New drones and about a third of the others pick a new work point. -->
-        <do_for_each name="$FxDrone" in="$FxList">
-          <set_value name="$FxRoll" min="1" max="100" />
-          <do_if value="not @$FxDrone.order or $FxRoll le 33">
-            <set_value name="$FxWreck" exact="$FxWrecks.random" />
-            <set_value name="$FxSpread" exact="$FxWreck.size * 0.35" />
-            <set_value name="$FxX" min="-100" max="100" />
-            <set_value name="$FxY" min="-100" max="100" />
-            <set_value name="$FxZ" min="-100" max="100" />
-            <create_position name="$FxPos" object="$FxWreck" space="$FxWreck.sector" x="$FxSpread * $FxX / 100" y="$FxSpread * $FxY / 100" z="$FxSpread * $FxZ / 100" />
-            <create_order object="$FxDrone" id="'MoveWait'" immediate="true">
-              <param name="destination" value="[$FxWreck.sector, $FxPos]" />
-            </create_order>
-          </do_if>
-        </do_for_each>
-        <set_value name="global.$SES_Drone_Jobs.{$Ship}.$fx" exact="$FxList" />
-      </actions>
-    </library>
-
+    <!-- Removes the spawned cosmetic drones of older versions. -->
     <library name="SES_Drone_Fx_Clear_V1" purpose="run_actions">
       <params><param name="Ship" /></params>
       <actions>
